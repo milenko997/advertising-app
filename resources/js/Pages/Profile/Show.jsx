@@ -23,7 +23,10 @@ export default function ProfileShow({ user }) {
         address: cp.address || '',
         city: cp.city || '',
         website: cp.website || '',
+        email_current_password: '',
     });
+
+    const emailChanged = data.email.trim().toLowerCase() !== (user.email || '').toLowerCase();
 
     const isCompany = data.account_type === 'company';
 
@@ -199,6 +202,24 @@ export default function ProfileShow({ user }) {
                                     />
                                     {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email}</p>}
                                 </div>
+                                {emailChanged && (
+                                    <div className="sm:col-span-2">
+                                        <label htmlFor="email-current-password" className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-1">
+                                            Trenutna lozinka <span className="font-normal text-gray-400 dark:text-neutral-500">(potrebna za promenu emaila)</span>
+                                        </label>
+                                        <input
+                                            id="email-current-password"
+                                            type="password"
+                                            value={data.email_current_password}
+                                            onChange={e => setData('email_current_password', e.target.value)}
+                                            required
+                                            autoComplete="current-password"
+                                            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:border-neutral-600 dark:text-neutral-100 dark:placeholder-neutral-400"
+                                        />
+                                        {errors.email_current_password && <p className="mt-1 text-xs text-red-600">{errors.email_current_password}</p>}
+                                        <p className="mt-1 text-xs text-gray-500 dark:text-neutral-400">Na novu adresu poslaćemo link za potvrdu.</p>
+                                    </div>
+                                )}
                             </div>
 
                             <div className="mb-5">

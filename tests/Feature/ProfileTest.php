@@ -40,6 +40,7 @@ class ProfileTest extends TestCase
                 'name'  => 'New Name',
                 'email' => 'new@example.com',
                 'phone' => null,
+                'email_current_password' => 'password',
             ])
             ->assertRedirect();
 

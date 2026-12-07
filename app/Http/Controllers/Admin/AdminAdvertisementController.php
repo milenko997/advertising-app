@@ -180,7 +180,7 @@ class AdminAdvertisementController extends Controller
         $owner = $advertisement->user;
         $title = $advertisement->title;
 
-        $advertisement->delete();
+        $advertisement->deleteByAdmin();
 
         if ($owner) {
             $owner->notify(new AdDeletedByAdminNotification($title));
@@ -209,7 +209,7 @@ class AdminAdvertisementController extends Controller
             'delete' => $ads->with('user')->get()->each(function ($ad) {
                 $owner = $ad->user;
                 $title = $ad->title;
-                $ad->delete();
+                $ad->deleteByAdmin();
                 if ($owner) {
                     $owner->notify(new AdDeletedByAdminNotification($title));
 

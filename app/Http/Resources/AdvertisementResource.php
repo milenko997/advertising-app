@@ -24,6 +24,7 @@ class AdvertisementResource extends JsonResource
             'is_pinned_category' => (bool) $this->is_pinned_category,
             'expires_at'   => $this->expires_at?->format('d.m.Y'),
             'is_expired'   => $this->isExpired(),
+            'can_renew'    => $this->canBeRenewed(),
             'user_id'      => $this->user_id,
             'category_id'  => $this->category_id,
             'created_at'   => $this->created_at?->format('d.m.Y'),

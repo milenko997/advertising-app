@@ -30,6 +30,7 @@ class Advertisement extends Model
 
     protected $casts = [
         'expires_at'          => 'datetime',
+        'deleted_by_admin'    => 'boolean',
         'pinned_at'           => 'datetime',
         'pinned_category_at'  => 'datetime',
         'is_pinned'           => 'boolean',
@@ -43,6 +44,7 @@ class Advertisement extends Model
         });
 
         static::restoring(function (Advertisement $ad) {
+            $ad->deleted_by_admin   = false;
             $ad->is_pinned          = false;
             $ad->is_pinned_category = false;
             $ad->pinned_at          = null;
@@ -68,6 +70,30 @@ class Advertisement extends Model
                 $imageService->delete($ad->image);
             }
         });
+    }
+
+    /**
+     * Moderation delete: soft-deletes the ad and flags it so the owner can
+     * neither see it in their trash nor restore it.
+     */
+    public function deleteByAdmin(): void
+    {
+        $this->forceFill(['deleted_by_admin' => true])->saveQuietly();
+        $this->delete();
+    }
+
+    /** Renewal opens this many days before expiry (matches the expiry reminder). */
+    const RENEW_WINDOW_DAYS = 7;
+
+    /**
+     * Renewal is for ads that expired or are about to; renewing an active ad
+     * at will would let owners bump it to the top of every listing.
+     */
+    public function canBeRenewed(): bool
+    {
+        return ! $this->trashed()
+            && $this->expires_at !== null
+            && $this->expires_at->lte(now()->addDays(self::RENEW_WINDOW_DAYS));
     }
 
     public function isExpired(): bool

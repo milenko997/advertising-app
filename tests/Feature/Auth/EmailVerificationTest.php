@@ -139,6 +139,7 @@ class EmailVerificationTest extends TestCase
         $this->actingAs($user)->put(route('profile.update'), [
             'name'  => 'Marko Marković',
             'email' => 'novi@example.com',
+            'email_current_password' => 'password',
         ])->assertSessionHasNoErrors();
 
         $user->refresh();

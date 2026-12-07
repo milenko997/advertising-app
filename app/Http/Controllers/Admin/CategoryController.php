@@ -140,6 +140,24 @@ class CategoryController extends Controller
      */
     public function destroy(Category $category)
     {
+        // Ads must never disappear as a side effect of removing a category.
+        $childCount = $category->children()->count();
+        $adCount    = $category->advertisements()->count();
+
+        if ($childCount > 0 || $adCount > 0) {
+            $reasons = array_filter([
+                $childCount ? "{$childCount} podkategorija" : null,
+                $adCount ? "{$adCount} oglasa" : null,
+            ]);
+
+            return back()->with('error', 'Kategorija se ne može obrisati jer sadrži ' . implode(' i ', $reasons)
+                . '. Premestite ih u drugu kategoriju pa pokušajte ponovo.');
+        }
+
+        // Only already-deleted ads remain: remove them through Eloquent so their
+        // images and favorites are cleaned up as well.
+        $category->advertisements()->onlyTrashed()->get()->each->forceDelete();
+
         $category->delete();
 
         Cache::forget('nav_categories');

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Jobs\DeleteUserDataJob;
+use App\Mail\EmailChangedMail;
 use App\Mail\PasswordChangedMail;
 use App\Models\CompanyProfile;
 use App\Models\User;
@@ -79,6 +80,16 @@ class ProfileController extends Controller
         // Case-insensitive: older accounts may have mixed-case emails stored.
         $emailChanged = $request->email !== Str::lower($user->email);
 
+        // A hijacked session must not be enough to move the account to another
+        // mailbox (and then take it over via password reset).
+        if ($emailChanged && ! Hash::check((string) $request->input('email_current_password'), $user->password)) {
+            return back()->withErrors([
+                'email_current_password' => 'Za promenu emaila unesite ispravnu trenutnu lozinku.',
+            ])->withInput($request->except('email_current_password', 'avatar'));
+        }
+
+        $oldEmail = $user->email;
+
         $user->name         = $request->name;
         $user->email        = $request->email;
         $user->phone        = $request->phone;
@@ -103,6 +114,12 @@ class ProfileController extends Controller
 
         if ($emailChanged) {
             $user->sendEmailVerificationNotification();
+
+            try {
+                Mail::to($oldEmail)->queue(new EmailChangedMail($user->name, $request->email));
+            } catch (\Throwable $e) {
+                report($e);
+            }
         }
 
         if ($accountType === 'company') {

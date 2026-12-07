@@ -22,7 +22,7 @@ export default function UserIndex({ ads: initialAds }) {
         router.patch(`/oglasi/${id}/obnovi`, {}, {
             preserveScroll: true,
             onSuccess: () => {
-                setAdList(prev => prev.map(a => a.id === id ? { ...a, is_expired: false } : a));
+                setAdList(prev => prev.map(a => a.id === id ? { ...a, is_expired: false, can_renew: false } : a));
             },
         });
     };
@@ -143,7 +143,7 @@ export default function UserIndex({ ads: initialAds }) {
 
                                         {/* Bottom row: actions */}
                                         <div className="flex items-center gap-2 mt-3 pt-3 border-t border-gray-100 dark:border-neutral-700">
-                                            {ad.is_expired && (
+                                            {ad.can_renew && (
                                                 <button
                                                     onClick={() => handleRenew(ad.id)}
                                                     className="px-3 py-1.5 border border-emerald-300 rounded-lg text-xs font-medium text-emerald-700 hover:bg-emerald-50 transition"

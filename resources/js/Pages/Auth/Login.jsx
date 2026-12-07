@@ -3,6 +3,7 @@ import { useForm, Link } from '@inertiajs/react';
 import GuestLayout from '@/Layouts/GuestLayout';
 import PasswordInput from '@/Components/PasswordInput';
 import { useRecaptcha } from '@/hooks/useRecaptcha';
+import RecaptchaNotice from '@/Components/RecaptchaNotice';
 
 export default function Login({ status }) {
     const { data, setData, post, processing, errors, transform } = useForm({
@@ -87,6 +88,7 @@ export default function Login({ status }) {
                         Prijavi se
                     </button>
                 </div>
+                <RecaptchaNotice />
             </form>
 
             <p className="mt-6 text-center text-sm text-gray-500 dark:text-neutral-400">

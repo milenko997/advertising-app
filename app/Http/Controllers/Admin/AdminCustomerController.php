@@ -97,11 +97,17 @@ class AdminCustomerController extends Controller
             'email_verified_at' => now(),
         ])->save();
 
+        // Never email the password itself: send a link to set one instead.
         try {
+            $setPasswordUrl = url(route('password.reset', [
+                'token' => \Illuminate\Support\Facades\Password::broker()->createToken($user),
+                'email' => $user->email,
+            ], false));
+
             Mail::to($user->email)->queue(new AdminCreatedAccountMail(
                 $user->name,
                 $user->email,
-                $validated['password'],
+                $setPasswordUrl,
             ));
         } catch (\Throwable $e) { report($e); }
 

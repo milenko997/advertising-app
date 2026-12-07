@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { useForm, Head, usePage } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import { useRecaptcha } from '@/hooks/useRecaptcha';
+import RecaptchaNotice from '@/Components/RecaptchaNotice';
 
 function InfoCard({ icon, label, value, href }) {
     const content = (
@@ -247,6 +248,7 @@ export default function Contact() {
                                                 </>
                                             )}
                                         </button>
+                                        <RecaptchaNotice />
                                     </form>
                                 )}
                             </div>

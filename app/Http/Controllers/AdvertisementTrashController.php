@@ -17,6 +17,7 @@ class AdvertisementTrashController extends Controller
     {
         $paginator = Advertisement::onlyTrashed()
             ->where('user_id', Auth::id())
+            ->where('deleted_by_admin', false)
             ->latest()
             ->paginate(21);
 
@@ -64,8 +65,13 @@ class AdvertisementTrashController extends Controller
 
     public function renew($id)
     {
-        $ad = Advertisement::withTrashed()->findOrFail($id);
+        $ad = Advertisement::findOrFail($id);
         $this->authorize('update', $ad);
+
+        if (! $ad->canBeRenewed()) {
+            return back()->with('error', 'Oglas se može obnoviti tek kada istekne ili u poslednjih '
+                . Advertisement::RENEW_WINDOW_DAYS . ' dana pre isteka.');
+        }
 
         $ad->created_at = now();
         $ad->expires_at = now()->addDays(Advertisement::EXPIRY_DAYS);

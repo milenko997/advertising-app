@@ -72,6 +72,7 @@ export default function CustomersCreate() {
                                     className={inputClass}
                                 />
                                 {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password}</p>}
+                                <p className="mt-1 text-xs text-gray-500 dark:text-neutral-400">Lozinka se ne šalje mejlom — korisnik dobija link da postavi svoju.</p>
                             </div>
 
                             <div>

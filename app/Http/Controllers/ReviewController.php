@@ -54,8 +54,8 @@ class ReviewController extends Controller
 
         try {
             Mail::to($user->email)->queue(new NewReviewMail(
-                $user->name,
-                auth()->user()->name,
+                $user->displayName(),
+                auth()->user()->displayName(),
                 $validated['rating'],
                 $user->slug,
             ));
@@ -101,8 +101,8 @@ class ReviewController extends Controller
 
             try {
                 Mail::to($reviewedUser->email)->queue(new ReviewDeletedMail(
-                    $reviewedUser->name,
-                    $reviewer->name,
+                    $reviewedUser->displayName(),
+                    $reviewer->displayName(),
                 ));
             } catch (\Throwable $e) { report($e); }
         }

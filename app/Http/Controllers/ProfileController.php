@@ -112,16 +112,6 @@ class ProfileController extends Controller
 
         $user->save();
 
-        if ($emailChanged) {
-            $user->sendEmailVerificationNotification();
-
-            try {
-                Mail::to($oldEmail)->queue(new EmailChangedMail($user->name, $request->email));
-            } catch (\Throwable $e) {
-                report($e);
-            }
-        }
-
         if ($accountType === 'company') {
             $user->companyProfile()->updateOrCreate(
                 ['user_id' => $user->id],
@@ -137,6 +127,18 @@ class ProfileController extends Controller
 
             $user->slug = User::generateUniqueSlug($request->company_name, $user->id);
             $user->saveQuietly();
+        }
+
+        // Sent only now, so the emails greet a company by its new name.
+        if ($emailChanged) {
+            $user->unsetRelation('companyProfile');
+            $user->sendEmailVerificationNotification();
+
+            try {
+                Mail::to($oldEmail)->queue(new EmailChangedMail($user->displayName(), $request->email));
+            } catch (\Throwable $e) {
+                report($e);
+            }
         }
 
         return back()->with('success', $emailChanged
@@ -160,7 +162,7 @@ class ProfileController extends Controller
         $user->update(['password' => Hash::make($request->password)]);
 
         try {
-            Mail::to($user->email)->queue(new PasswordChangedMail($user->name));
+            Mail::to($user->email)->queue(new PasswordChangedMail($user->displayName()));
         } catch (\Throwable $e) { report($e); }
 
         return back()->with('password_success', 'Lozinka je uspešno promenjena.');
@@ -177,7 +179,7 @@ class ProfileController extends Controller
         }
 
         $userId = $user->id;
-        $name   = $user->name;
+        $name   = $user->displayName();
         $email  = $user->email;
         $avatar = $user->avatar;
 

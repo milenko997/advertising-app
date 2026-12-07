@@ -66,7 +66,7 @@ class NewPasswordController extends Controller
                 }
 
                 try {
-                    Mail::to($user->email)->queue(new PasswordChangedMail($user->name));
+                    Mail::to($user->email)->queue(new PasswordChangedMail($user->displayName()));
                 } catch (\Throwable $e) {
                     report($e);
                 }

@@ -113,6 +113,19 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Name to address the user by in emails: the company name for company
+     * accounts, the person's name otherwise.
+     */
+    public function displayName(): string
+    {
+        if ($this->isCompany() && filled($this->companyProfile?->company_name)) {
+            return $this->companyProfile->company_name;
+        }
+
+        return $this->name;
+    }
+
+    /**
      * Send the Serbian verification email instead of Laravel's default
      * English notification. Failures are reported, not thrown, so a mail
      * outage never breaks registration; the user can resend from /verify-email.
@@ -129,7 +142,7 @@ class User extends Authenticatable implements MustVerifyEmail
         );
 
         try {
-            Mail::to($this->email)->send(new VerifyEmailMail($this->name, $url));
+            Mail::to($this->email)->send(new VerifyEmailMail($this->displayName(), $url));
         } catch (\Throwable $e) {
             report($e);
         }
@@ -146,6 +159,6 @@ class User extends Authenticatable implements MustVerifyEmail
             'email' => $this->getEmailForPasswordReset(),
         ], false));
 
-        Mail::to($this->email)->queue(new ResetPasswordMail($this->name, $url));
+        Mail::to($this->email)->queue(new ResetPasswordMail($this->displayName(), $url));
     }
 }

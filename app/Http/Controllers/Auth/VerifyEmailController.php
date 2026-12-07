@@ -25,7 +25,7 @@ class VerifyEmailController extends Controller
             event(new Verified($user));
 
             try {
-                Mail::to($user->email)->queue(new WelcomeMail($user->name));
+                Mail::to($user->email)->queue(new WelcomeMail($user->displayName()));
             } catch (\Throwable $e) {
                 report($e);
             }

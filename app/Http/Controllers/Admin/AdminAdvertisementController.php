@@ -229,7 +229,7 @@ class AdminAdvertisementController extends Controller
 
             try {
                 Mail::to($advertisement->user->email)->queue(new AdUpdatedByAdminMail(
-                    $advertisement->user->name,
+                    $advertisement->user->displayName(),
                     $advertisement->title,
                     $advertisement->slug,
                 ));
@@ -303,7 +303,7 @@ class AdminAdvertisementController extends Controller
 
         try {
             Mail::to($ad->user->email)->queue(new AdRenewedByAdminMail(
-                $ad->user->name,
+                $ad->user->displayName(),
                 $ad->title,
                 $ad->slug,
                 $ad->expires_at->format('d.m.Y'),
@@ -323,7 +323,7 @@ class AdminAdvertisementController extends Controller
             $owner->notify(new AdDeletedByAdminNotification($title));
 
             try {
-                Mail::to($owner->email)->queue(new AdDeletedByAdminMail($owner->name, $title));
+                Mail::to($owner->email)->queue(new AdDeletedByAdminMail($owner->displayName(), $title));
             } catch (\Throwable $e) { report($e); }
         }
 
@@ -343,7 +343,7 @@ class AdminAdvertisementController extends Controller
         $ads = Advertisement::whereIn('id', $request->ids);
 
         match ($request->action) {
-            'delete' => $ads->with('user')->get()->each(function ($ad) {
+            'delete' => $ads->with('user.companyProfile')->get()->each(function ($ad) {
                 $owner = $ad->user;
                 $title = $ad->title;
                 AdminAction::record('ad_deleted', $this->describe($ad));
@@ -352,12 +352,12 @@ class AdminAdvertisementController extends Controller
                     $owner->notify(new AdDeletedByAdminNotification($title));
 
                     try {
-                        Mail::to($owner->email)->queue(new AdDeletedByAdminMail($owner->name, $title));
+                        Mail::to($owner->email)->queue(new AdDeletedByAdminMail($owner->displayName(), $title));
                     } catch (\Throwable $e) { report($e); }
                 }
             }),
             // Only expired ads may be renewed, the rest of the selection is left alone
-            'renew' => $renewed = $ads->with('user')->get()->filter->isExpired()->each(function ($ad) {
+            'renew' => $renewed = $ads->with('user.companyProfile')->get()->filter->isExpired()->each(function ($ad) {
                 $ad->renew();
                 AdminAction::record('ad_renewed', $this->describe($ad));
                 $this->notifyRenewed($ad);

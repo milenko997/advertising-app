@@ -100,7 +100,7 @@ class AdminCustomerController extends Controller
         try {
             // Never put the password in the email (or the queued job); send a set-password link instead.
             Mail::to($user->email)->queue(new AdminCreatedAccountMail(
-                $user->name,
+                $user->displayName(),
                 $user->email,
                 url(route('password.reset', [
                     'token' => PasswordBroker::createToken($user),
@@ -160,7 +160,7 @@ class AdminCustomerController extends Controller
         $customer->notify(new ProfileUpdatedByAdminNotification());
 
         try {
-            Mail::to($customer->email)->queue(new ProfileUpdatedByAdminMail($customer->name));
+            Mail::to($customer->email)->queue(new ProfileUpdatedByAdminMail($customer->displayName()));
         } catch (\Throwable $e) { report($e); }
 
         return redirect()->route('admin.korisnici.index')->with('success', 'Korisnik je uspešno ažuriran.');
@@ -176,7 +176,7 @@ class AdminCustomerController extends Controller
 
         AdminAction::record('user_deleted', "Korisnik {$customer->name} ({$customer->email})");
 
-        DeleteUserDataJob::dispatch($customer->id, $customer->name, $customer->email, $customer->avatar);
+        DeleteUserDataJob::dispatch($customer->id, $customer->displayName(), $customer->email, $customer->avatar);
 
         return redirect()->route('admin.korisnici.index')->with('success', 'Korisnik je uspešno obrisan.');
     }

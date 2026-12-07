@@ -18,7 +18,7 @@ class NotifyExpiringAds extends Command
     {
         $target = Carbon::today()->addDays(7);
 
-        Advertisement::with('user')
+        Advertisement::with('user.companyProfile')
             ->whereDate('expires_at', $target)
             ->chunkById(100, function ($ads) {
                 foreach ($ads as $ad) {
@@ -28,7 +28,7 @@ class NotifyExpiringAds extends Command
 
                     try {
                         Mail::to($ad->user->email)->send(new AdExpiringMail(
-                            $ad->user->name,
+                            $ad->user->displayName(),
                             $ad->title,
                             $ad->slug,
                             $ad->expires_at->format('d.m.Y'),

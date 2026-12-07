@@ -110,11 +110,14 @@ Route::get('/korisnik/{user}/recenzija-prijava', [ReviewController::class, 'logi
 Route::post('/korisnik/{user}/recenzije', [ReviewController::class, 'store'])->middleware(['auth', 'verified', 'throttle:review'])->name('reviews.store');
 Route::put('/recenzije/{review}', [ReviewController::class, 'update'])->middleware(['auth', 'verified', 'throttle:review'])->name('reviews.update');
 Route::delete('/recenzije/{review}', [ReviewController::class, 'destroy'])->middleware('auth')->name('reviews.destroy');
-Route::get('/kategorija/{parent}/{child}/{city}', [AdvertisementController::class, 'byCategoryChildCity'])
-    ->name('advertisements.byCategoryChildCity');
-Route::get('/kategorija/{parent}/{city}', [AdvertisementController::class, 'byCategoryCity'])
-    ->name('advertisements.byCategoryCity');
-Route::get('/kategorija/{parent}/{child?}', [AdvertisementController::class, 'byCategory'])
-    ->name('advertisements.byCategory');
+// Old (pre-December 2026) category URLs are 301-redirected to the new categories.
+Route::middleware(\App\Http\Middleware\RedirectLegacyCategoryUrls::class)->group(function () {
+    Route::get('/kategorija/{parent}/{child}/{city}', [AdvertisementController::class, 'byCategoryChildCity'])
+        ->name('advertisements.byCategoryChildCity');
+    Route::get('/kategorija/{parent}/{city}', [AdvertisementController::class, 'byCategoryCity'])
+        ->name('advertisements.byCategoryCity');
+    Route::get('/kategorija/{parent}/{child?}', [AdvertisementController::class, 'byCategory'])
+        ->name('advertisements.byCategory');
+});
 
 require __DIR__.'/auth.php';

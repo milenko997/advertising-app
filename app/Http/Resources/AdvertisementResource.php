@@ -32,6 +32,7 @@ class AdvertisementResource extends JsonResource
             'category'     => $this->whenLoaded('category', fn () => $this->category ? [
                 'id'   => $this->category->id,
                 'name' => $this->category->name,
+                'slug' => $this->category->slug,
             ] : null),
             'user'         => $this->whenLoaded('user', fn () => $this->user ? [
                 'id'           => $this->user->id,

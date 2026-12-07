@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, usePage, router, Head } from '@inertiajs/react';
 import axios from 'axios';
 import AppLayout from '@/Layouts/AppLayout';
+import { PAYLOAD_CONFIG } from '@/config/categoryFields';
 import ShareButton from '@/Components/ShareButton';
 import ReportButton from '@/Components/ReportButton';
 import ImageCarousel from '@/Components/ImageCarousel';
@@ -299,7 +300,7 @@ export default function Show({ ad, isSaved, reviews: initialReviews, hasMoreRevi
                                 <h2 className="text-sm font-semibold text-gray-500 dark:text-neutral-400 uppercase tracking-wide mb-2">Detalji</h2>
                                 <SpecRow
                                     icon={<svg className="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>}
-                                    label="Nosivost"
+                                    label={PAYLOAD_CONFIG[ad.category?.slug]?.label ?? 'Nosivost'}
                                     value={ad.payload}
                                 />
                                 <SpecRow

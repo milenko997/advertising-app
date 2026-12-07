@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\GeneratesSlug;
+use App\Support\CategoryTree;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -40,7 +41,7 @@ class Category extends Model
         });
 
         static::updating(function ($category) {
-            if ($category->isDirty('name')) {
+            if ($category->isDirty('name') && ! CategoryTree::isFixedSlug($category->getOriginal('slug'))) {
                 $category->slug = static::generateUniqueSlug($category->name, $category->id);
             }
         });

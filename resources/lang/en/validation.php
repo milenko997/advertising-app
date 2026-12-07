@@ -145,6 +145,13 @@ return [
         'phone'                 => 'Telefon',
         'image'                 => 'Slika',
         'message'               => 'Poruka',
+        'company_name'          => 'Naziv firme',
+        'pib'                   => 'PIB',
+        'maticni_broj'          => 'Matični broj',
+        'address'               => 'Adresa',
+        'website'               => 'Website',
+        'subject'               => 'Naslov poruke',
+        'recaptcha_token'       => 'Bezbednosna provera',
     ],
 
 ];

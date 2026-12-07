@@ -5,14 +5,19 @@ namespace App\Models;
 use App\Enums\UserRole;
 use App\Models\Concerns\GeneratesSlug;
 use App\Mail\ResetPasswordMail;
+use App\Mail\VerifyEmailMail;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     use HasApiTokens, HasFactory, GeneratesSlug, Notifiable, SoftDeletes;
 
@@ -107,6 +112,33 @@ class User extends Authenticatable
         return $this->account_type === 'company';
     }
 
+    /**
+     * Send the Serbian verification email instead of Laravel's default
+     * English notification. Failures are reported, not thrown, so a mail
+     * outage never breaks registration; the user can resend from /verify-email.
+     */
+    public function sendEmailVerificationNotification(): void
+    {
+        $url = URL::temporarySignedRoute(
+            'verification.verify',
+            Carbon::now()->addMinutes(Config::get('auth.verification.expire', 60)),
+            [
+                'id'   => $this->getKey(),
+                'hash' => sha1($this->getEmailForVerification()),
+            ]
+        );
+
+        try {
+            Mail::to($this->email)->send(new VerifyEmailMail($this->name, $url));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
+    /**
+     * Throws on mail transport failure; PasswordResetLinkController turns that
+     * into a user-facing error instead of a 500.
+     */
     public function sendPasswordResetNotification($token): void
     {
         $url = url(route('password.reset', [
@@ -114,6 +146,6 @@ class User extends Authenticatable
             'email' => $this->getEmailForPasswordReset(),
         ], false));
 
-        Mail::to($this->email)->queue(new ResetPasswordMail($this->name, $url));
+        Mail::to($this->email)->send(new ResetPasswordMail($this->name, $url));
     }
 }

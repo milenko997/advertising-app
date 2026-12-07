@@ -57,6 +57,6 @@ class DeleteUserDataJob implements ShouldQueue
 
         try {
             Mail::to($this->email)->queue(new AccountDeletedMail($this->name));
-        } catch (\Exception) {}
+        } catch (\Throwable $e) { report($e); }
     }
 }

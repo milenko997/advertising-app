@@ -29,7 +29,7 @@ export default function VerifyEmail({ status }) {
 
             <h1 className="text-xl font-bold text-slate-900 dark:text-neutral-100 text-center mb-2">Proverite inbox</h1>
             <p className="text-sm text-slate-500 dark:text-neutral-400 text-center leading-relaxed mb-6">
-                Poslali smo link za verifikaciju na vašu email adresu. Kliknite na link da aktivirate nalog.
+                Poslali smo link za verifikaciju na vašu email adresu. Kliknite na link da aktivirate nalog. Ako ga ne vidite, proverite i spam folder.
             </p>
 
             {justSent && (

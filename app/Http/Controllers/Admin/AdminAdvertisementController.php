@@ -137,7 +137,7 @@ class AdminAdvertisementController extends Controller
                     $advertisement->title,
                     $advertisement->slug,
                 ));
-            } catch (\Exception) {}
+            } catch (\Throwable $e) { report($e); }
         }
 
         if ($request->hasFile('images')) {
@@ -187,7 +187,7 @@ class AdminAdvertisementController extends Controller
 
             try {
                 Mail::to($owner->email)->send(new AdDeletedByAdminMail($owner->name, $title));
-            } catch (\Exception) {}
+            } catch (\Throwable $e) { report($e); }
         }
 
         Cache::forget('nav_categories');
@@ -215,7 +215,7 @@ class AdminAdvertisementController extends Controller
 
                     try {
                         Mail::to($owner->email)->send(new AdDeletedByAdminMail($owner->name, $title));
-                    } catch (\Exception) {}
+                    } catch (\Throwable $e) { report($e); }
                 }
             }),
             'pin'   => $ads->update(['is_pinned' => true,  'pinned_at' => now()]),

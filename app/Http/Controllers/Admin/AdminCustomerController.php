@@ -15,6 +15,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
@@ -82,13 +83,19 @@ class AdminCustomerController extends Controller
 
         abort_if($validated['role'] === 'admin' && !auth()->user()->isSuperAdmin(), 403);
 
-        $user = User::create([
+        // role and email_verified_at are not mass-assignable, so set them explicitly
+        // (User::create silently dropped 'role', turning new admins into customers).
+        // Accounts created by an admin count as verified.
+        $user = new User([
             'name'     => $validated['name'],
-            'email'    => $validated['email'],
+            'email'    => Str::lower($validated['email']),
             'password' => Hash::make($validated['password']),
-            'role'     => UserRole::from($validated['role']),
             'phone'    => $validated['phone'] ?? null,
         ]);
+        $user->forceFill([
+            'role'              => UserRole::from($validated['role']),
+            'email_verified_at' => now(),
+        ])->save();
 
         try {
             Mail::to($user->email)->queue(new AdminCreatedAccountMail(
@@ -96,7 +103,7 @@ class AdminCustomerController extends Controller
                 $user->email,
                 $validated['password'],
             ));
-        } catch (\Exception) {}
+        } catch (\Throwable $e) { report($e); }
 
         return redirect()->route('admin.korisnici.index')->with('success', 'Korisnik je uspešno kreiran.');
     }
@@ -148,7 +155,7 @@ class AdminCustomerController extends Controller
 
         try {
             Mail::to($customer->email)->queue(new ProfileUpdatedByAdminMail($customer->name));
-        } catch (\Exception) {}
+        } catch (\Throwable $e) { report($e); }
 
         return redirect()->route('admin.korisnici.index')->with('success', 'Korisnik je uspešno ažuriran.');
     }

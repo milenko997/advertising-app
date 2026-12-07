@@ -62,7 +62,7 @@ class ReviewController extends Controller
                 $validated['rating'],
                 $user->slug,
             ));
-        } catch (\Exception) {}
+        } catch (\Throwable $e) { report($e); }
 
         return back()->with('success', 'Recenzija je dodata.');
     }
@@ -107,7 +107,7 @@ class ReviewController extends Controller
                     $reviewedUser->name,
                     $reviewer->name,
                 ));
-            } catch (\Exception) {}
+            } catch (\Throwable $e) { report($e); }
         }
 
         return back()->with('success', 'Recenzija je obrisana.');

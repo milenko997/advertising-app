@@ -24,6 +24,11 @@ class LoginRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['email' => Str::lower(trim((string) $this->input('email')))]);
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -51,17 +56,12 @@ class LoginRequest extends FormRequest
 
         $user = User::where('email', $this->input('email'))->first();
 
-        if (! $user) {
+        // Same message for unknown email and wrong password, so the login form
+        // cannot be used to find out which addresses have an account.
+        if (! $user || ! Hash::check($this->input('password'), $user->password)) {
             RateLimiter::hit($this->throttleKey());
             throw ValidationException::withMessages([
-                'email' => 'Ne postoji nalog sa ovom email adresom.',
-            ]);
-        }
-
-        if (! Hash::check($this->input('password'), $user->password)) {
-            RateLimiter::hit($this->throttleKey());
-            throw ValidationException::withMessages([
-                'password' => 'Pogrešna lozinka.',
+                'email' => __('auth.failed'),
             ]);
         }
 

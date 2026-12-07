@@ -33,7 +33,7 @@ class ContactController extends Controller
                 $validated['subject'],
                 $validated['message'],
             ));
-        } catch (\Exception) {}
+        } catch (\Throwable $e) { report($e); }
 
         return back();
     }

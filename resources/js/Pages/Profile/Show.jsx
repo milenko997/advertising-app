@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Head, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import ImageUpload from '@/Components/ImageUpload';
+import PasswordRequirements from '@/Components/PasswordRequirements';
 
 const inputClass = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:border-neutral-600 dark:text-neutral-100 dark:placeholder-neutral-400';
 
@@ -237,10 +238,11 @@ export default function ProfileShow({ user }) {
                                             <input
                                                 type="text"
                                                 value={data.pib}
-                                                onChange={e => setData('pib', e.target.value)}
+                                                inputMode="numeric"
+                                                onChange={e => setData('pib', e.target.value.replace(/\D/g, '').slice(0, 9))}
                                                 required
                                                 maxLength={20}
-                                                placeholder="123456789"
+                                                placeholder="9 cifara"
                                                 className={inputClass}
                                             />
                                             {errors.pib && <p className="mt-1 text-xs text-red-600">{errors.pib}</p>}
@@ -250,10 +252,11 @@ export default function ProfileShow({ user }) {
                                             <input
                                                 type="text"
                                                 value={data.maticni_broj}
-                                                onChange={e => setData('maticni_broj', e.target.value)}
+                                                inputMode="numeric"
+                                                onChange={e => setData('maticni_broj', e.target.value.replace(/\D/g, '').slice(0, 8))}
                                                 required
                                                 maxLength={20}
-                                                placeholder="12345678"
+                                                placeholder="8 cifara"
                                                 className={inputClass}
                                             />
                                             {errors.maticni_broj && <p className="mt-1 text-xs text-red-600">{errors.maticni_broj}</p>}
@@ -294,11 +297,11 @@ export default function ProfileShow({ user }) {
                                             Website <span className="font-normal text-gray-400 dark:text-neutral-500">(opciono)</span>
                                         </label>
                                         <input
-                                            type="url"
+                                            type="text" inputMode="url"
                                             value={data.website}
                                             onChange={e => setData('website', e.target.value)}
                                             maxLength={255}
-                                            placeholder="https://www.firma.rs"
+                                            placeholder="www.firma.rs"
                                             className={inputClass}
                                         />
                                         {errors.website && <p className="mt-1 text-xs text-red-600">{errors.website}</p>}
@@ -344,9 +347,10 @@ export default function ProfileShow({ user }) {
                                     type="password"
                                     value={pwData.password}
                                     onChange={e => setPwData('password', e.target.value)}
-                                    required autoComplete="new-password" minLength={8}
+                                    required autoComplete="new-password" minLength={10}
                                     className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:border-neutral-600 dark:text-neutral-100"
                                 />
+                                <PasswordRequirements value={pwData.password} />
                                 {pwErrors.password && <p className="mt-1 text-xs text-red-600">{pwErrors.password}</p>}
                             </div>
                             <div>

@@ -63,7 +63,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/sacuvani/{advertisement}', [FavoriteController::class, 'toggle'])->name('favorites.toggle');
 });
 
-Route::middleware(['auth', 'isCustomer'])->group(function () {
+// 'verified': ads can be posted/managed only after confirming the email address.
+Route::middleware(['auth', 'verified', 'isCustomer'])->group(function () {
     Route::get('/moji-oglasi', [UserAdvertisementController::class, 'userIndex'])->name('advertisements.user');
     Route::get('/postavi-oglas', [UserAdvertisementController::class, 'create'])->name('advertisements.create');
     Route::post('/oglasi', [UserAdvertisementController::class, 'store'])->name('advertisements.store');
@@ -104,8 +105,8 @@ Route::get('/korisnik/{user}', [UserController::class, 'show'])->name('user.show
 
 // Reviews — login-gate sets intended URL so user returns here after login
 Route::get('/korisnik/{user}/recenzija-prijava', [ReviewController::class, 'loginThenReview'])->middleware('auth')->name('reviews.login');
-Route::post('/korisnik/{user}/recenzije', [ReviewController::class, 'store'])->middleware(['auth', 'throttle:review'])->name('reviews.store');
-Route::put('/recenzije/{review}', [ReviewController::class, 'update'])->middleware(['auth', 'throttle:review'])->name('reviews.update');
+Route::post('/korisnik/{user}/recenzije', [ReviewController::class, 'store'])->middleware(['auth', 'verified', 'throttle:review'])->name('reviews.store');
+Route::put('/recenzije/{review}', [ReviewController::class, 'update'])->middleware(['auth', 'verified', 'throttle:review'])->name('reviews.update');
 Route::delete('/recenzije/{review}', [ReviewController::class, 'destroy'])->middleware('auth')->name('reviews.destroy');
 Route::get('/kategorija/{parent}/{child}/{city}', [AdvertisementController::class, 'byCategoryChildCity'])
     ->name('advertisements.byCategoryChildCity');

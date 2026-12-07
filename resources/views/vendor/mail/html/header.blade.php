@@ -6,7 +6,7 @@
 <td style="background-color: #000000; padding: 22px 40px;">
 <a href="{{ $url }}" style="display: inline-block; text-decoration: none; line-height: 1;">
     <img
-        src="{{ config('app.url') }}/logo.svg"
+        src="{{ rtrim(config('app.url'), '/') }}/logo-email.png"
         alt="Transporteri"
         width="180"
         height="36"

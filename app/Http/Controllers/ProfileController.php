@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Jobs\DeleteUserDataJob;
 use App\Mail\PasswordChangedMail;
+use App\Models\CompanyProfile;
 use App\Models\User;
 use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 
@@ -45,7 +47,12 @@ class ProfileController extends Controller
     public function update(Request $request)
     {
         $user        = auth()->user();
-        $accountType = $request->input('account_type', 'personal');
+        $accountType = $request->input('account_type') === 'company' ? 'company' : 'personal';
+
+        $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
+        if ($accountType === 'company') {
+            $request->merge(CompanyProfile::normalizeInput($request->all()));
+        }
 
         $rules = [
             'name'         => ['required', 'string', 'min:2', 'max:50', 'regex:/^[\pL\s\'\-]+$/u'],
@@ -55,13 +62,10 @@ class ProfileController extends Controller
             'account_type' => ['sometimes', 'string', 'in:personal,company'],
         ];
 
+        $companyMessages = [];
         if ($accountType === 'company') {
-            $rules['company_name'] = ['required', 'string', 'max:255'];
-            $rules['pib']          = ['required', 'string', 'max:20'];
-            $rules['maticni_broj'] = ['required', 'string', 'max:20'];
-            $rules['address']      = ['required', 'string', 'max:255'];
-            $rules['city']         = ['required', 'string', 'max:100'];
-            $rules['website']      = ['nullable', 'url', 'max:255'];
+            $rules          += CompanyProfile::validationRules($user->id);
+            $companyMessages = CompanyProfile::validationMessages();
         }
 
         $request->validate($rules, [
@@ -70,7 +74,10 @@ class ProfileController extends Controller
             'name.regex'  => 'Ime sme sadržati samo slova, razmake, crtice i apostrofe.',
             'email.email' => 'Unesite ispravnu email adresu.',
             'phone.regex' => 'Unesite ispravan broj telefona (cifre, razmaci, +, -, zagrade).',
-        ]);
+        ] + $companyMessages);
+
+        // Case-insensitive: older accounts may have mixed-case emails stored.
+        $emailChanged = $request->email !== Str::lower($user->email);
 
         $user->name         = $request->name;
         $user->email        = $request->email;
@@ -87,7 +94,16 @@ class ProfileController extends Controller
             $user->avatar = null;
         }
 
+        if ($emailChanged) {
+            // The new address must be confirmed again before posting ads.
+            $user->email_verified_at = null;
+        }
+
         $user->save();
+
+        if ($emailChanged) {
+            $user->sendEmailVerificationNotification();
+        }
 
         if ($accountType === 'company') {
             $user->companyProfile()->updateOrCreate(
@@ -98,7 +114,7 @@ class ProfileController extends Controller
                     'maticni_broj' => $request->maticni_broj,
                     'address'      => $request->address,
                     'city'         => $request->city,
-                    'website'      => $request->website ?: null,
+                    'website'      => $request->website,
                 ]
             );
 
@@ -106,7 +122,9 @@ class ProfileController extends Controller
             $user->saveQuietly();
         }
 
-        return back()->with('success', 'Profil je uspešno ažuriran.');
+        return back()->with('success', $emailChanged
+            ? 'Profil je ažuriran. Poslali smo link za potvrdu na novu email adresu.'
+            : 'Profil je uspešno ažuriran.');
     }
 
     public function updatePassword(Request $request)
@@ -126,7 +144,7 @@ class ProfileController extends Controller
 
         try {
             Mail::to($user->email)->queue(new PasswordChangedMail($user->name));
-        } catch (\Exception) {}
+        } catch (\Throwable $e) { report($e); }
 
         return back()->with('password_success', 'Lozinka je uspešno promenjena.');
     }

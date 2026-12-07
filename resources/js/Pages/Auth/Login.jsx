@@ -33,6 +33,12 @@ export default function Login({ status }) {
             )}
 
             <form onSubmit={submit} className="space-y-4">
+                {errors.recaptcha_token && (
+                    <div role="alert" className="text-sm text-red-700 bg-red-50 dark:bg-red-900/20 dark:text-red-300 border border-red-200 dark:border-red-800 rounded-lg px-4 py-3">
+                        {errors.recaptcha_token}
+                    </div>
+                )}
+
                 <div>
                     <label htmlFor="login-email" className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-1">Email adresa</label>
                     <input

@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { useForm, Link } from '@inertiajs/react';
 import GuestLayout from '@/Layouts/GuestLayout';
 import PasswordInput from '@/Components/PasswordInput';
+import PasswordRequirements from '@/Components/PasswordRequirements';
 import { useRecaptcha } from '@/hooks/useRecaptcha';
 
 const inputClass = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent dark:bg-neutral-700 dark:border-neutral-600 dark:text-neutral-100 dark:placeholder-neutral-400';
@@ -35,6 +36,10 @@ export default function Register() {
         setData('name', cleaned);
     };
 
+    const handleDigits = (field, max) => (e) => {
+        setData(field, e.target.value.replace(/\D/g, '').slice(0, max));
+    };
+
     const submit = async (e) => {
         e.preventDefault();
         tokenRef.current = await getToken();
@@ -46,6 +51,12 @@ export default function Register() {
             <h1 className="text-xl font-semibold text-gray-900 dark:text-neutral-100 mb-6">Kreirajte nalog</h1>
 
             <form onSubmit={submit} className="space-y-4">
+                {errors.recaptcha_token && (
+                    <div role="alert" className="text-sm text-red-700 bg-red-50 dark:bg-red-900/20 dark:text-red-300 border border-red-200 dark:border-red-800 rounded-lg px-4 py-3">
+                        {errors.recaptcha_token}
+                    </div>
+                )}
+
                 {/* Account type switcher */}
                 <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-1">Tip naloga</label>
@@ -109,8 +120,9 @@ export default function Register() {
                 {isCompany && (
                     <>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-1">Naziv firme</label>
+                            <label htmlFor="register-company-name" className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-1">Naziv firme</label>
                             <input
+                                id="register-company-name"
                                 type="text"
                                 value={data.company_name}
                                 onChange={e => setData('company_name', e.target.value)}
@@ -124,27 +136,35 @@ export default function Register() {
 
                         <div className="grid grid-cols-2 gap-3">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-1">PIB</label>
+                                <label htmlFor="register-pib" className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-1">PIB</label>
                                 <input
+                                    id="register-pib"
                                     type="text"
+                                    inputMode="numeric"
+                                    autoComplete="off"
                                     value={data.pib}
-                                    onChange={e => setData('pib', e.target.value)}
+                                    onChange={handleDigits('pib', 9)}
                                     required
-                                    maxLength={20}
-                                    placeholder="123456789"
+                                    pattern="\d{9}"
+                                    title="PIB ima tačno 9 cifara"
+                                    placeholder="9 cifara"
                                     className={inputClass}
                                 />
                                 {errors.pib && <p className="mt-1 text-xs text-red-600">{errors.pib}</p>}
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-1">Matični broj</label>
+                                <label htmlFor="register-mb" className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-1">Matični broj</label>
                                 <input
+                                    id="register-mb"
                                     type="text"
+                                    inputMode="numeric"
+                                    autoComplete="off"
                                     value={data.maticni_broj}
-                                    onChange={e => setData('maticni_broj', e.target.value)}
+                                    onChange={handleDigits('maticni_broj', 8)}
                                     required
-                                    maxLength={20}
-                                    placeholder="12345678"
+                                    pattern="\d{8}"
+                                    title="Matični broj ima tačno 8 cifara"
+                                    placeholder="8 cifara"
                                     className={inputClass}
                                 />
                                 {errors.maticni_broj && <p className="mt-1 text-xs text-red-600">{errors.maticni_broj}</p>}
@@ -153,9 +173,11 @@ export default function Register() {
 
                         <div className="grid grid-cols-2 gap-3">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-1">Adresa</label>
+                                <label htmlFor="register-address" className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-1">Adresa</label>
                                 <input
+                                    id="register-address"
                                     type="text"
+                                    autoComplete="street-address"
                                     value={data.address}
                                     onChange={e => setData('address', e.target.value)}
                                     required
@@ -166,9 +188,11 @@ export default function Register() {
                                 {errors.address && <p className="mt-1 text-xs text-red-600">{errors.address}</p>}
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-1">Grad</label>
+                                <label htmlFor="register-city" className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-1">Grad</label>
                                 <input
+                                    id="register-city"
                                     type="text"
+                                    autoComplete="address-level2"
                                     value={data.city}
                                     onChange={e => setData('city', e.target.value)}
                                     required
@@ -181,15 +205,18 @@ export default function Register() {
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-1">
+                            <label htmlFor="register-website" className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-1">
                                 Website <span className="font-normal text-gray-400 dark:text-neutral-500">(opciono)</span>
                             </label>
                             <input
-                                type="url"
+                                id="register-website"
+                                type="text"
+                                inputMode="url"
+                                autoComplete="url"
                                 value={data.website}
                                 onChange={e => setData('website', e.target.value)}
                                 maxLength={255}
-                                placeholder="https://www.firma.rs"
+                                placeholder="www.firma.rs"
                                 className={inputClass}
                             />
                             {errors.website && <p className="mt-1 text-xs text-red-600">{errors.website}</p>}
@@ -206,6 +233,7 @@ export default function Register() {
                         autoComplete="new-password"
                         required
                     />
+                    <PasswordRequirements value={data.password} />
                     {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password}</p>}
                 </div>
 
@@ -218,6 +246,9 @@ export default function Register() {
                         autoComplete="new-password"
                         required
                     />
+                    {data.password_confirmation && data.password_confirmation !== data.password && (
+                        <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">Lozinke se ne poklapaju.</p>
+                    )}
                 </div>
 
                 <div className="flex items-center justify-between pt-1">

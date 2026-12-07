@@ -15,7 +15,7 @@ Route::middleware('guest')->group(function () {
                 ->name('register');
 
     Route::post('registracija', [RegisteredUserController::class, 'store'])
-                ->middleware('throttle:5,60');
+                ->middleware('throttle:register');
 
     Route::get('prijava', [AuthenticatedSessionController::class, 'create'])
                 ->name('login');
@@ -34,6 +34,7 @@ Route::middleware('guest')->group(function () {
                 ->name('password.reset');
 
     Route::post('resetovanje-lozinke', [NewPasswordController::class, 'store'])
+                ->middleware('throttle:password-reset')
                 ->name('password.update');
 });
 

@@ -2,30 +2,30 @@
 
 namespace App\Providers;
 
-use Illuminate\Auth\Events\Registered;
-use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
-use Illuminate\Support\Facades\Event;
 
 class EventServiceProvider extends ServiceProvider
 {
     /**
      * The event listener mappings for the application.
      *
+     * Registered => SendEmailVerificationNotification is NOT listed here:
+     * Laravel 11's own event provider registers it already.
+     *
      * @var array<class-string, array<int, class-string>>
      */
-    protected $listen = [
-        Registered::class => [
-            SendEmailVerificationNotification::class,
-        ],
-    ];
+    protected $listen = [];
+
+    public function boot()
+    {
+        //
+    }
 
     /**
-     * Register any events for your application.
-     *
-     * @return void
+     * The framework's event provider already attaches the verification listener.
+     * Doing it again here made every new user receive the verification email twice.
      */
-    public function boot()
+    protected function configureEmailVerification()
     {
         //
     }

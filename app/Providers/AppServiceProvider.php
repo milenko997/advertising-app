@@ -35,6 +35,12 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('contact',        fn (Request $r) => Limit::perHour(5)->by($r->ip()));
         RateLimiter::for('feedback',       fn (Request $r) => Limit::perHour(10)->by($r->ip()));
         RateLimiter::for('login',          fn (Request $r) => Limit::perMinute(10)->by($r->ip()));
+        // Counts every attempt, including ones that fail validation, so it is kept
+        // generous; RegisteredUserController separately caps accounts created per IP.
+        RateLimiter::for('register',       fn (Request $r) => Limit::perHour(30)->by($r->ip())->response(fn () =>
+            back()->withInput($r->except('password', 'password_confirmation'))
+                ->withErrors(['email' => 'Previše pokušaja registracije. Pokušajte ponovo za sat vremena.'])
+        ));
         RateLimiter::for('password-reset', fn (Request $r) => Limit::perMinute(5)->by($r->ip()));
         RateLimiter::for('report',         fn (Request $r) => Limit::perHour(5)->by($r->user()?->id ?? $r->ip()));
         RateLimiter::for('review',         fn (Request $r) => Limit::perMinute(10)->by($r->user()?->id ?? $r->ip()));

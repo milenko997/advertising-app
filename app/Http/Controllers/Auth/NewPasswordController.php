@@ -39,6 +39,8 @@ class NewPasswordController extends Controller
      */
     public function store(Request $request)
     {
+        $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
+
         $request->validate([
             'token' => ['required'],
             'email' => ['required', 'email'],
@@ -58,9 +60,16 @@ class NewPasswordController extends Controller
 
                 event(new PasswordReset($user));
 
+                // The reset link was opened from the inbox, which proves ownership.
+                if (! $user->hasVerifiedEmail()) {
+                    $user->markEmailAsVerified();
+                }
+
                 try {
                     Mail::to($user->email)->queue(new PasswordChangedMail($user->name));
-                } catch (\Exception) {}
+                } catch (\Throwable $e) {
+                    report($e);
+                }
             }
         );
 

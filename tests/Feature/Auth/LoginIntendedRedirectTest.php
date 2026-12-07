@@ -40,8 +40,10 @@ class LoginIntendedRedirectTest extends TestCase
         ->assertRedirect('/');
     }
 
-    public function test_registration_redirects_to_intended_url(): void
+    public function test_registration_sends_user_to_verification_then_to_intended_url(): void
     {
+        \Illuminate\Support\Facades\Mail::fake();
+
         $this->withSession(['url.intended' => route('advertisements.create')])
             ->post(route('register'), [
                 'name'                  => 'New User',
@@ -49,6 +51,13 @@ class LoginIntendedRedirectTest extends TestCase
                 'password'              => 'Password1234',
                 'password_confirmation' => 'Password1234',
             ])
-            ->assertRedirect(route('advertisements.create'));
+            ->assertRedirect(route('verification.notice'));
+
+        $user = User::where('email', 'newuser@example.com')->firstOrFail();
+        $url  = \Illuminate\Support\Facades\URL::temporarySignedRoute(
+            'verification.verify', now()->addHour(), ['id' => $user->id, 'hash' => sha1($user->email)]
+        );
+
+        $this->get($url)->assertRedirect(route('advertisements.create'));
     }
 }

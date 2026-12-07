@@ -33,6 +33,7 @@ class HandleInertiaRequests extends Middleware
                     'slug'         => $user->slug,
                     'isAdmin'      => $user->isAdmin(),
                     'isSuperAdmin' => $user->isSuperAdmin(),
+                    'email_verified' => $user->hasVerifiedEmail(),
                     'account_type' => $user->account_type ?? 'personal',
                     'company_name' => $user->account_type === 'company'
                         ? $user->companyProfile?->company_name

@@ -33,7 +33,7 @@ class NotifyExpiringAds extends Command
                             $ad->slug,
                             $ad->expires_at->format('d.m.Y'),
                         ));
-                    } catch (\Exception) {}
+                    } catch (\Throwable $e) { report($e); }
                 }
             });
 

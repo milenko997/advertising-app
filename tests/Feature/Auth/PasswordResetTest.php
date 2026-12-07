@@ -2,70 +2,101 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Mail\PasswordChangedMail;
+use App\Mail\ResetPasswordMail;
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class PasswordResetTest extends TestCase
 {
     use RefreshDatabase;
 
+    private function requestResetUrl(User $user): string
+    {
+        $url = null;
+
+        $this->post(route('password.email'), ['email' => $user->email])
+            ->assertSessionHasNoErrors();
+
+        Mail::assertSent(ResetPasswordMail::class, function (ResetPasswordMail $mail) use ($user, &$url) {
+            $url = $mail->resetUrl;
+            return $mail->hasTo($user->email);
+        });
+
+        return $url;
+    }
+
+    private function tokenFrom(string $url): string
+    {
+        preg_match('#resetovanje-lozinke/([^?]+)#', $url, $m);
+        return $m[1];
+    }
+
     public function test_reset_password_link_screen_can_be_rendered()
     {
-        $response = $this->get(route('password.request'));
-
-        $response->assertStatus(200);
+        $this->get(route('password.request'))->assertStatus(200);
     }
 
     public function test_reset_password_link_can_be_requested()
     {
-        Notification::fake();
-
+        Mail::fake();
         $user = User::factory()->create();
 
-        $this->post(route('password.email'), ['email' => $user->email]);
+        $url = $this->requestResetUrl($user);
 
-        Notification::assertSentTo($user, ResetPassword::class);
+        $this->assertStringContainsString('/resetovanje-lozinke/', $url);
+    }
+
+    public function test_reset_link_request_is_case_insensitive()
+    {
+        Mail::fake();
+        $user = User::factory()->create(['email' => 'korisnik@example.com']);
+
+        $this->post(route('password.email'), ['email' => '  Korisnik@Example.COM '])
+            ->assertSessionHasNoErrors();
+
+        Mail::assertSent(ResetPasswordMail::class, fn ($m) => $m->hasTo($user->email));
     }
 
     public function test_reset_password_screen_can_be_rendered()
     {
-        Notification::fake();
-
+        Mail::fake();
         $user = User::factory()->create();
 
-        $this->post(route('password.email'), ['email' => $user->email]);
-
-        Notification::assertSentTo($user, ResetPassword::class, function ($notification) {
-            $response = $this->get(route('password.reset', ['token' => $notification->token]));
-
-            $response->assertStatus(200);
-
-            return true;
-        });
+        $this->get($this->requestResetUrl($user))->assertStatus(200);
     }
 
     public function test_password_can_be_reset_with_valid_token()
     {
-        Notification::fake();
+        Mail::fake();
+        $user = User::factory()->unverified()->create();
 
-        $user = User::factory()->create();
+        $token = $this->tokenFrom($this->requestResetUrl($user));
 
-        $this->post(route('password.email'), ['email' => $user->email]);
+        $this->post(route('password.update'), [
+            'token'                 => $token,
+            'email'                 => $user->email,
+            'password'              => 'NovaLozinka123',
+            'password_confirmation' => 'NovaLozinka123',
+        ])->assertSessionHasNoErrors()->assertRedirect(route('login'));
 
-        Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
-            $response = $this->post(route('password.update'), [
-                'token' => $notification->token,
-                'email' => $user->email,
-                'password' => 'Password1234',
-                'password_confirmation' => 'Password1234',
-            ]);
+        $user->refresh();
+        $this->assertTrue(Hash::check('NovaLozinka123', $user->password));
+        // Opening the link from the inbox proves ownership of the address.
+        $this->assertTrue($user->hasVerifiedEmail());
+        Mail::assertQueued(PasswordChangedMail::class);
+    }
 
-            $response->assertSessionHasNoErrors();
+    public function test_mail_failure_shows_error_instead_of_500()
+    {
+        User::factory()->create(['email' => 'u@example.com']);
+        Mail::shouldReceive('to')->andThrow(new \RuntimeException('SMTP down'));
 
-            return true;
-        });
+        $this->post(route('password.email'), ['email' => 'u@example.com'])
+            ->assertRedirect()
+            ->assertSessionHasErrors('email');
     }
 }

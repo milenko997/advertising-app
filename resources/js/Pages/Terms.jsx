@@ -42,7 +42,6 @@ export default function Terms() {
                         Pravno
                     </span>
                     <h1 className="text-3xl sm:text-4xl font-bold text-white mb-4">Uslovi korišćenja</h1>
-                    <p className="text-neutral-400 text-sm">Poslednje ažuriranje: Maj 2026</p>
                 </div>
             </div>
 

@@ -135,11 +135,6 @@ export default function Footer() {
                                     Politika privatnosti
                                 </Link>
                             </li>
-                            <li>
-                                <a href="/sitemap.xml" className="text-sm text-neutral-400 hover:text-white transition-colors">
-                                    Mapa sajta
-                                </a>
-                            </li>
                         </ul>
                     </div>
 

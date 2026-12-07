@@ -42,7 +42,6 @@ export default function Privacy() {
                         Pravno
                     </span>
                     <h1 className="text-3xl sm:text-4xl font-bold text-white mb-4">Politika privatnosti</h1>
-                    <p className="text-neutral-400 text-sm">Poslednje ažuriranje: Maj 2026</p>
                 </div>
             </div>
 
@@ -226,7 +225,7 @@ export default function Privacy() {
 
                         <Section title="10. Izmene ove politike">
                             <p>
-                                Možemo periodično ažurirati ovu Politiku privatnosti. Kada to učinimo, revidiraćemo datum "Poslednjeg ažuriranja" na vrhu ove stranice. Preporučujemo vam da redovno pregledavate ovu politiku.
+                                Možemo periodično ažurirati ovu Politiku privatnosti. Kada to učinimo, izmenjenu verziju objavićemo na ovoj stranici. Preporučujemo vam da redovno pregledavate ovu politiku.
                             </p>
                         </Section>
 

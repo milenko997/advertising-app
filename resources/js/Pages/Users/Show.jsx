@@ -98,8 +98,8 @@ export default function UserShow({ user, ads, favoritedIds: initialFavoritedIds,
         });
     };
 
-    const pageTitle  = `${user.name} — Transporteri`;
-    const pageDesc   = `Pogledajte profil korisnika ${user.name} na Transporterima — oglasi, recenzije i kontakt informacije.`;
+    const pageTitle  = `${user.name} | Transporteri`;
+    const pageDesc   = `Profil korisnika ${user.name} na Transporterima: oglasi, recenzije i kontakt.`;
     const avatarUrl  = user.avatar
         ? `${appUrl}/storage/${user.avatar}`
         : `${appUrl}/og-default.png`;

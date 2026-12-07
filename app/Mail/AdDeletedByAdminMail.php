@@ -15,7 +15,7 @@ class AdDeletedByAdminMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Vaš oglas je uklonjen — Transporteri');
+        return new Envelope(subject: 'Vaš oglas je uklonjen | Transporteri');
     }
 
     public function content(): Content

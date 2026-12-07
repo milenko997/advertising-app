@@ -17,7 +17,7 @@ class AdRenewedByAdminMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Vaš oglas je obnovljen — Transporteri');
+        return new Envelope(subject: 'Vaš oglas je obnovljen | Transporteri');
     }
 
     public function content(): Content

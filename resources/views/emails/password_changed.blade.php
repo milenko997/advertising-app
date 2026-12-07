@@ -7,7 +7,7 @@ Lozinka Vašeg naloga na platformi Transporteri je upravo uspešno promenjena.
 
 @component('mail::panel')
 **Niste Vi izvršili ovu promenu?**
-Ukoliko niste Vi inicirali promenu lozinke, odmah nas kontaktirajte — Vaš nalog može biti kompromitovan.
+Ako niste Vi promenili lozinku, odmah nas kontaktirajte jer Vaš nalog može biti ugrožen.
 @endcomponent
 
 @component('mail::button', ['url' => config('app.url') . '/profil'])

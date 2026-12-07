@@ -53,7 +53,7 @@ export default function CategoriesIndex({ categories: initialCategories, search:
 
     return (
         <AppLayout>
-            <Head title="Kategorije — Admin" />
+            <Head title="Kategorije | Admin" />
             <div id="page-admin-categories" className="py-8">
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -104,7 +104,7 @@ export default function CategoriesIndex({ categories: initialCategories, search:
                                     <tr key={cat.id} className="hover:bg-gray-50 dark:hover:bg-neutral-700 transition-colors">
                                         <td className="px-6 py-4 font-medium text-gray-900 dark:text-neutral-100 text-sm">{cat.name}</td>
                                         <td className="px-6 py-4 text-sm text-gray-400 dark:text-neutral-500 font-mono">{cat.slug}</td>
-                                        <td className="px-6 py-4 text-sm text-gray-500 dark:text-neutral-400">{cat.parent_name ?? '—'}</td>
+                                        <td className="px-6 py-4 text-sm text-gray-500 dark:text-neutral-400">{cat.parent_name ?? '-'}</td>
                                         <td className="px-6 py-4 text-right">
                                             <div className="flex items-center justify-end gap-2">
                                                 <Link

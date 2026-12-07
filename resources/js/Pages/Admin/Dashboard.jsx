@@ -74,7 +74,7 @@ export default function AdminDashboard({ stats, chartData, topCategories, recent
 
     return (
         <AppLayout>
-            <Head title="Statistika — Admin" />
+            <Head title="Statistika | Admin" />
             <div id="page-admin-dashboard" className="py-6 sm:py-8">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
 
@@ -137,7 +137,7 @@ export default function AdminDashboard({ stats, chartData, topCategories, recent
                         {/* Chart */}
                         <div id="section-dashboard-chart" className="md:col-span-2 bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 shadow-sm p-4 sm:p-5">
                             <div className="flex items-center justify-between mb-4">
-                                <h2 className="text-sm font-semibold text-gray-800 dark:text-neutral-200">Novi oglasi — poslednjih 30 dana</h2>
+                                <h2 className="text-sm font-semibold text-gray-800 dark:text-neutral-200">Novi oglasi u poslednjih 30 dana</h2>
                                 <span className="text-xs text-gray-400 dark:text-neutral-500 shrink-0 ml-2">{chartData.reduce((s, d) => s + d.count, 0)} ukupno</span>
                             </div>
                             <MiniBar data={chartData} />

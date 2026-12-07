@@ -12,7 +12,7 @@ class PasswordChangedMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Lozinka promenjena — Transporteri');
+        return new Envelope(subject: 'Lozinka promenjena | Transporteri');
     }
 
     public function content(): Content

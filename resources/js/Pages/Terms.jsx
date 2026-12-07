@@ -18,16 +18,16 @@ export default function Terms() {
     return (
         <AppLayout>
             <Head>
-                <title>Uslovi korišćenja — Transporteri</title>
+                <title>Uslovi korišćenja | Transporteri</title>
                 <meta name="description" content="Pročitajte Transporteri uslove korišćenja koji pokrivaju registraciju naloga, pravila postavljanja oglasa, zabranjeni sadržaj i vaša prava kao korisnika." />
                 <meta property="og:type"        content="website" />
                 <meta property="og:site_name"   content="Transporteri" />
-                <meta property="og:title"       content="Uslovi korišćenja — Transporteri" />
+                <meta property="og:title"       content="Uslovi korišćenja | Transporteri" />
                 <meta property="og:description" content="Pročitajte Transporteri uslove korišćenja koji pokrivaju registraciju naloga, pravila postavljanja oglasa, zabranjeni sadržaj i vaša prava kao korisnika." />
                 <meta property="og:image"       content={`${appUrl}/og-default.png`} />
                 <meta property="og:url"         content={`${appUrl}${url}`} />
                 <meta name="twitter:card"        content="summary_large_image" />
-                <meta name="twitter:title"       content="Uslovi korišćenja — Transporteri" />
+                <meta name="twitter:title"       content="Uslovi korišćenja | Transporteri" />
                 <meta name="twitter:description" content="Pročitajte Transporteri uslove korišćenja koji pokrivaju registraciju naloga, pravila postavljanja oglasa, zabranjeni sadržaj i vaša prava kao korisnika." />
                 <meta name="twitter:image"       content={`${appUrl}/og-default.png`} />
             </Head>
@@ -113,7 +113,7 @@ export default function Terms() {
 
                         <Section title="6. Intelektualna svojina">
                             <p>
-                                Sav sadržaj na Transporterima koji nije generisan od strane korisnika — uključujući logo, dizajn, kod i tekst — vlasništvo je Transportera i zaštićen je autorskim pravom. Ne smete ga reprodukovati, distribuirati niti kreirati izvedena dela bez našeg pisanog pristanka.
+                                Sav sadržaj na Transporterima koji ne potiče od korisnika, uključujući logo, dizajn, kod i tekst, vlasništvo je Transportera i zaštićen je autorskim pravom. Ne smete ga reprodukovati, distribuirati niti kreirati izvedena dela bez našeg pisanog pristanka.
                             </p>
                             <p>
                                 Postavljanjem sadržaja na Transporteri, dajete nam neekskluzivnu, besplatnu licencu za prikazivanje, distribuciju i promociju tog sadržaja unutar platforme.

@@ -6,17 +6,17 @@ export default function About() {
     return (
         <AppLayout>
             <Head>
-                <title>O nama — Transporteri, srpski marketplace za transport</title>
-                <meta name="description" content="Saznajte više o Transporteri platformi — srpskom marketplaceu za transport i logistiku." />
-                <meta property="og:title"       content="O nama — Transporteri, srpski marketplace za transport" />
-                <meta property="og:description" content="Saznajte više o Transporteri platformi — srpskom marketplaceu za transport i logistiku." />
+                <title>O nama | Transporteri, srpski marketplace za transport</title>
+                <meta name="description" content="Saznajte više o platformi Transporteri, srpskom marketplaceu za transport i logistiku." />
+                <meta property="og:title"       content="O nama | Transporteri, srpski marketplace za transport" />
+                <meta property="og:description" content="Saznajte više o platformi Transporteri, srpskom marketplaceu za transport i logistiku." />
                 <meta property="og:type"        content="website" />
                 <meta property="og:site_name"   content="Transporteri" />
                 <meta property="og:image"       content={`${appUrl}/og-default.png`} />
                 <meta property="og:url"         content={`${appUrl}${url}`} />
                 <meta name="twitter:card"        content="summary_large_image" />
-                <meta name="twitter:title"       content="O nama — Transporteri, srpski marketplace za transport" />
-                <meta name="twitter:description" content="Saznajte više o Transporteri platformi — srpskom marketplaceu za transport i logistiku." />
+                <meta name="twitter:title"       content="O nama | Transporteri, srpski marketplace za transport" />
+                <meta name="twitter:description" content="Saznajte više o platformi Transporteri, srpskom marketplaceu za transport i logistiku." />
                 <meta name="twitter:image"       content={`${appUrl}/og-default.png`} />
             </Head>
 
@@ -30,7 +30,7 @@ export default function About() {
                         Spajamo transport<br className="hidden sm:block" /> i logistiku Srbije
                     </h1>
                     <p className="text-lg text-neutral-400 leading-relaxed max-w-2xl mx-auto">
-                        Transporteri je specijalizovana platforma koja povezuje transportere, logističke kompanije i pošiljaoce tereta na jednom mestu — brzo, jednostavno i pouzdano.
+                        Transporteri je specijalizovana platforma koja povezuje transportere, logističke kompanije i pošiljaoce tereta na jednom mestu. Brzo, jednostavno i pouzdano.
                     </p>
                 </div>
             </div>
@@ -42,10 +42,10 @@ export default function About() {
                     <div>
                         <h2 className="text-2xl font-bold text-gray-900 dark:text-neutral-100 mb-4">Naša misija</h2>
                         <p className="text-gray-600 dark:text-neutral-400 leading-relaxed mb-4">
-                            Transportna industrija u Srbiji dugo je bila rascepkana — vozači, firme i vlasnici tereta oslanjali su se na posrednike, lične kontakte ili zastarele kanale oglašavanja.
+                            Transportna industrija u Srbiji dugo je bila rascepkana. Vozači, firme i vlasnici tereta oslanjali su se na posrednike, lične kontakte ili zastarele kanale oglašavanja.
                         </p>
                         <p className="text-gray-600 dark:text-neutral-400 leading-relaxed">
-                            Transporteri je nastao s ciljem da to promeni. Pružamo centralnu tačku gde profesionalci iz transporta mogu da se predstave, a korisnici lako pronađu pravo vozilo ili uslugu — bez posrednika i bez komplikacija.
+                            Transporteri je nastao s ciljem da to promeni. Pružamo centralnu tačku gde profesionalci iz transporta mogu da se predstave, a korisnici lako pronađu pravo vozilo ili uslugu, bez posrednika i bez komplikacija.
                         </p>
                     </div>
                     <div className="bg-orange-50 dark:bg-orange-900/20 rounded-2xl p-8 flex items-center justify-center">
@@ -93,7 +93,7 @@ export default function About() {
                                         d="M13 10V3L4 14h7v7l9-11h-7z" />
                                 ),
                                 title: 'Efikasnost',
-                                desc: 'Minimalan broj klikova od pretrage do kontakta. Vreme je novac — posebno u transportu.',
+                                desc: 'Minimalan broj klikova od pretrage do kontakta. Vreme je novac, posebno u transportu.',
                             },
                             {
                                 icon: (
@@ -122,7 +122,7 @@ export default function About() {
                     <h2 className="text-2xl font-bold text-gray-900 dark:text-neutral-100 mb-8 text-center">Kako funkcioniše</h2>
                     <div className="space-y-4">
                         {[
-                            { step: '01', title: 'Registrujte se besplatno', desc: 'Kreirajte nalog za manje od minut — potrebni su samo ime, email i lozinka.' },
+                            { step: '01', title: 'Registrujte se besplatno', desc: 'Nalog pravite za manje od minut. Potrebni su samo ime, email i lozinka.' },
                             { step: '02', title: 'Postavite oglas', desc: 'Opišite vozilo ili uslugu, dodajte fotografije, lokaciju i kontakt. Oglas je aktivan 60 dana.' },
                             { step: '03', title: 'Pronađite partnere', desc: 'Korisnici pretražuju oglase po kategoriji i lokaciji i direktno vas kontaktiraju telefonom.' },
                             { step: '04', title: 'Obnovite po potrebi', desc: 'Kada oglas istekne, jednim klikom ga obnavljate na još 60 dana.' },

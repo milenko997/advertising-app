@@ -15,7 +15,7 @@ class VerifyEmailMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Potvrdite email adresu — Transporteri');
+        return new Envelope(subject: 'Potvrdite email adresu | Transporteri');
     }
 
     public function content(): Content

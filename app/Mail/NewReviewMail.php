@@ -17,7 +17,7 @@ class NewReviewMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Nova recenzija — Transporteri');
+        return new Envelope(subject: 'Nova recenzija | Transporteri');
     }
 
     public function content(): Content

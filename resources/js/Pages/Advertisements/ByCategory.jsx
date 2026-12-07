@@ -39,25 +39,25 @@ export default function ByCategory({ category, ads, pinnedCategoryAds = [], loca
 
     return (
         <AppLayout>
-            <Head title={city ? `${category.name} u ${city.name} — oglasi` : `${category.name} — oglasi za transport u Srbiji`}>
+            <Head title={city ? `${category.name} u ${city.name} | Oglasi` : `${category.name} | Oglasi za transport u Srbiji`}>
                 <meta name="description" content={city
-                    ? `${ads.total} ${ads.total === 1 ? 'oglas' : 'oglasa'} u kategoriji ${category.name} u ${city.name} — pronađite pouzdane prevoznike na Transporterima.`
-                    : `${ads.total} ${ads.total === 1 ? 'oglas' : 'oglasa'} u kategoriji ${category.name} — kamioni, kombiji i teretna vozila dostupna širom Srbije na Transporterima.`
+                    ? `${ads.total} ${ads.total === 1 ? 'oglas' : 'oglasa'} u kategoriji ${category.name} u ${city.name}. Pronađite pouzdane prevoznike na Transporterima.`
+                    : `${ads.total} ${ads.total === 1 ? 'oglas' : 'oglasa'} u kategoriji ${category.name}. Kamioni, kombiji i teretna vozila širom Srbije na Transporterima.`
                 } />
-                <meta property="og:title"       content={city ? `${category.name} u ${city.name} — oglasi` : `${category.name} — oglasi za transport u Srbiji`} />
+                <meta property="og:title"       content={city ? `${category.name} u ${city.name} | Oglasi` : `${category.name} | Oglasi za transport u Srbiji`} />
                 <meta property="og:description" content={city
-                    ? `${ads.total} ${ads.total === 1 ? 'oglas' : 'oglasa'} u kategoriji ${category.name} u ${city.name} — pronađite pouzdane prevoznike na Transporterima.`
-                    : `${ads.total} ${ads.total === 1 ? 'oglas' : 'oglasa'} u kategoriji ${category.name} — kamioni, kombiji i teretna vozila dostupna širom Srbije na Transporterima.`
+                    ? `${ads.total} ${ads.total === 1 ? 'oglas' : 'oglasa'} u kategoriji ${category.name} u ${city.name}. Pronađite pouzdane prevoznike na Transporterima.`
+                    : `${ads.total} ${ads.total === 1 ? 'oglas' : 'oglasa'} u kategoriji ${category.name}. Kamioni, kombiji i teretna vozila širom Srbije na Transporterima.`
                 } />
                 <meta property="og:type"        content="website" />
                 <meta property="og:site_name"   content="Transporteri" />
                 <meta property="og:image"       content={`${appUrl}/og-default.png`} />
                 <meta property="og:url"         content={`${appUrl}${url}`} />
                 <meta name="twitter:card"        content="summary_large_image" />
-                <meta name="twitter:title"       content={city ? `${category.name} u ${city.name} — oglasi` : `${category.name} — oglasi za transport u Srbiji`} />
+                <meta name="twitter:title"       content={city ? `${category.name} u ${city.name} | Oglasi` : `${category.name} | Oglasi za transport u Srbiji`} />
                 <meta name="twitter:description" content={city
-                    ? `${ads.total} ${ads.total === 1 ? 'oglas' : 'oglasa'} u kategoriji ${category.name} u ${city.name} — pronađite pouzdane prevoznike na Transporterima.`
-                    : `${ads.total} ${ads.total === 1 ? 'oglas' : 'oglasa'} u kategoriji ${category.name} — kamioni, kombiji i teretna vozila dostupna širom Srbije na Transporterima.`
+                    ? `${ads.total} ${ads.total === 1 ? 'oglas' : 'oglasa'} u kategoriji ${category.name} u ${city.name}. Pronađite pouzdane prevoznike na Transporterima.`
+                    : `${ads.total} ${ads.total === 1 ? 'oglas' : 'oglasa'} u kategoriji ${category.name}. Kamioni, kombiji i teretna vozila širom Srbije na Transporterima.`
                 } />
                 <meta name="twitter:image"       content={`${appUrl}/og-default.png`} />
             </Head>

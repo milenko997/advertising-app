@@ -15,7 +15,7 @@ class ResetPasswordMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Resetovanje lozinke — Transporteri');
+        return new Envelope(subject: 'Resetovanje lozinke | Transporteri');
     }
 
     public function content(): Content

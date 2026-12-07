@@ -14,7 +14,7 @@ export default function CategoriesCreate({ categories }) {
 
     return (
         <AppLayout>
-            <Head title="Nova kategorija — Admin" />
+            <Head title="Nova kategorija | Admin" />
             <div id="page-admin-create-category" className="py-8">
                 <div className="max-w-xl mx-auto px-4 sm:px-6 lg:px-8">
                     <h1 className="text-xl font-bold text-gray-900 dark:text-neutral-100 mb-6">Nova kategorija</h1>

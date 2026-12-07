@@ -258,7 +258,7 @@ class AdminAdvertisementController extends Controller
         $advertisement->pinned_at = $pinning ? now() : null;
         $advertisement->save();
 
-        AdminAction::record($pinning ? 'ad_pinned' : 'ad_unpinned', $this->describe($advertisement) . ' — globalno');
+        AdminAction::record($pinning ? 'ad_pinned' : 'ad_unpinned', $this->describe($advertisement) . ' (globalno)');
 
         return back()->with('success', $pinning ? 'Oglas je globalno prikačen.' : 'Oglas je otkačen.');
     }
@@ -270,7 +270,7 @@ class AdminAdvertisementController extends Controller
         $advertisement->pinned_category_at = $pinning ? now() : null;
         $advertisement->save();
 
-        AdminAction::record($pinning ? 'ad_pinned' : 'ad_unpinned', $this->describe($advertisement) . ' — u kategoriji');
+        AdminAction::record($pinning ? 'ad_pinned' : 'ad_unpinned', $this->describe($advertisement) . ' (u kategoriji)');
 
         return back()->with('success', $pinning ? 'Oglas je prikačen u kategoriji.' : 'Oglas je otkačen iz kategorije.');
     }
@@ -370,7 +370,7 @@ class AdminAdvertisementController extends Controller
 
         if (in_array($request->action, ['pin', 'unpin'], true)) {
             $titles = $ads->pluck('title')->map(fn ($t) => "„{$t}“")->implode(', ');
-            AdminAction::record($request->action === 'pin' ? 'ad_pinned' : 'ad_unpinned', "Grupno ({$count}): {$titles} — globalno");
+            AdminAction::record($request->action === 'pin' ? 'ad_pinned' : 'ad_unpinned', "Grupno ({$count}): {$titles} (globalno)");
         }
         $label = match ($request->action) {
             'delete' => "Obrisano {$count} oglasa.",

@@ -12,7 +12,7 @@ class ProfileUpdatedByAdminMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Vaš profil je izmenjen — Transporteri');
+        return new Envelope(subject: 'Vaš profil je izmenjen | Transporteri');
     }
 
     public function content(): Content

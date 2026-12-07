@@ -8,7 +8,7 @@ export default function AdminActionsIndex({ actions, action = '', labels = {} })
 
     return (
         <AppLayout>
-            <Head title="Dnevnik admin akcija — Admin" />
+            <Head title="Dnevnik admin akcija | Admin" />
             <div id="page-admin-actions" className="py-8">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 

@@ -12,7 +12,7 @@ class AccountDeletedMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Vaš nalog je obrisan — Transporteri');
+        return new Envelope(subject: 'Vaš nalog je obrisan | Transporteri');
     }
 
     public function content(): Content

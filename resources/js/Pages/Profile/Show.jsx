@@ -172,7 +172,7 @@ export default function ProfileShow({ user }) {
                                             Ukloni sliku
                                         </button>
                                     )}
-                                    <p className="text-xs text-gray-400 dark:text-neutral-500">JPEG, PNG, GIF, WEBP — maks. 4 MB</p>
+                                    <p className="text-xs text-gray-400 dark:text-neutral-500">JPEG, PNG, GIF ili WEBP, najviše 4 MB</p>
                                     {avatarError && <p className="text-xs text-red-600">{avatarError}</p>}
                                 </div>
                             </div>

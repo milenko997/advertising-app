@@ -16,7 +16,7 @@ class AdUpdatedByAdminMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Vaš oglas je izmenjen — Transporteri');
+        return new Envelope(subject: 'Vaš oglas je izmenjen | Transporteri');
     }
 
     public function content(): Content

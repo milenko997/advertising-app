@@ -3,7 +3,7 @@
 
 Zdravo **{{ $displayName }}**,
 
-Vaš nalog je uspešno kreiran. Sada ste deo najveće platforme za transport i logistiku u Srbiji — možete odmah početi sa postavljanjem oglasa i pronalaženjem poslovnih partnera.
+Vaš nalog je uspešno kreiran i sada ste deo najveće platforme za transport i logistiku u Srbiji. Možete odmah da postavite oglas i pronađete poslovne partnere.
 
 @component('mail::panel')
 **Šta možete raditi:**

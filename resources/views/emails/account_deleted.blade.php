@@ -5,7 +5,7 @@ Zdravo **{{ $displayName }}**,
 
 Vaš nalog na platformi Transporteri je trajno obrisan zajedno sa svim Vašim oglasima, slikama i ličnim podacima. Ova akcija je nepovratna.
 
-Ako se predomislite u budućnosti, uvek možete napraviti novi nalog — registracija je besplatna i traje manje od minut.
+Ako se predomislite, uvek možete napraviti novi nalog. Registracija je besplatna i traje manje od minut.
 
 @component('mail::button', ['url' => config('app.url') . '/registracija'])
 Registrujte se ponovo

@@ -12,7 +12,7 @@ Resetujte lozinku
 @component('mail::panel')
 Ovaj link važi **60 minuta** od trenutka slanja. Nakon isteka, potrebno je podneti novi zahtev.
 
-Ukoliko niste Vi zatražili resetovanje lozinke, možete ignorisati ovaj email — Vaš nalog ostaje bezbedan.
+Ako niste Vi zatražili resetovanje lozinke, slobodno ignorišite ovaj email. Vaš nalog je bezbedan.
 @endcomponent
 
 Srdačan pozdrav,

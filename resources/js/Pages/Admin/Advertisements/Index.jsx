@@ -46,7 +46,7 @@ function AdTitleLink({ ad }) {
 }
 
 function UserFilterLink({ ad, onFilter }) {
-    if (!ad.user) return '—';
+    if (!ad.user) return '-';
     return (
         <button
             type="button"
@@ -217,7 +217,7 @@ export default function AdminAdvertisementsIndex({ ads: initialAds, search: init
 
     return (
         <AppLayout>
-            <Head title="Oglasi — Admin" />
+            <Head title="Oglasi | Admin" />
             <div id="page-admin-ads" className="py-8">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -391,7 +391,7 @@ export default function AdminAdvertisementsIndex({ ads: initialAds, search: init
                                         </td>
                                         <td className="px-4 py-4 text-sm text-gray-600 dark:text-neutral-400">{ad.category?.name}</td>
                                         <td className="px-4 py-4 text-sm text-gray-600 dark:text-neutral-400"><UserFilterLink ad={ad} onFilter={id => applyFilters({ user: id })} /></td>
-                                        <td className="px-4 py-4 text-sm font-semibold text-orange-600 whitespace-nowrap">{ad.price || '—'}</td>
+                                        <td className="px-4 py-4 text-sm font-semibold text-orange-600 whitespace-nowrap">{ad.price || '-'}</td>
                                         <td className="px-4 py-4 text-sm text-gray-400 dark:text-neutral-500 whitespace-nowrap">{ad.created_at}</td>
                                         <td className="px-4 py-4"><StatusBadge ad={ad} /></td>
                                         <td className="px-6 py-4 text-right">
@@ -401,7 +401,7 @@ export default function AdminAdvertisementsIndex({ ads: initialAds, search: init
                                                     <button
                                                         onClick={() => togglePin(ad.id)}
                                                         disabled={pinning.has(`pin-${ad.id}`)}
-                                                        title={ad.is_pinned ? `Prikačeno: ${ad.pinned_at} — klikni za uklanjanje` : 'Prikači globalno'}
+                                                        title={ad.is_pinned ? `Prikačeno: ${ad.pinned_at} (klikni za uklanjanje)` : 'Prikači globalno'}
                                                         className={`px-2 py-1.5 text-xs font-medium rounded-lg transition inline-flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed ${
                                                             ad.is_pinned
                                                                 ? 'bg-amber-100 text-amber-700 border border-amber-300 hover:bg-amber-200'
@@ -414,7 +414,7 @@ export default function AdminAdvertisementsIndex({ ads: initialAds, search: init
                                                         Global
                                                     </button>
                                                     {ad.is_pinned && (
-                                                        <span className="text-[10px] text-amber-600">{ad.pinned_at ?? '—'}</span>
+                                                        <span className="text-[10px] text-amber-600">{ad.pinned_at ?? '-'}</span>
                                                     )}
                                                 </div>
                                                 {/* Category pin */}
@@ -422,7 +422,7 @@ export default function AdminAdvertisementsIndex({ ads: initialAds, search: init
                                                     <button
                                                         onClick={() => togglePinCategory(ad.id)}
                                                         disabled={pinning.has(`cat-${ad.id}`)}
-                                                        title={ad.is_pinned_category ? `Prikačeno: ${ad.pinned_category_at} — klikni za uklanjanje` : 'Prikači u kategoriji'}
+                                                        title={ad.is_pinned_category ? `Prikačeno: ${ad.pinned_category_at} (klikni za uklanjanje)` : 'Prikači u kategoriji'}
                                                         className={`px-2 py-1.5 text-xs font-medium rounded-lg transition inline-flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed ${
                                                             ad.is_pinned_category
                                                                 ? 'bg-blue-100 text-blue-700 border border-blue-300 hover:bg-blue-200'
@@ -435,7 +435,7 @@ export default function AdminAdvertisementsIndex({ ads: initialAds, search: init
                                                         Kategorija
                                                     </button>
                                                     {ad.is_pinned_category && (
-                                                        <span className="text-[10px] text-blue-600">{ad.pinned_category_at ?? '—'}</span>
+                                                        <span className="text-[10px] text-blue-600">{ad.pinned_category_at ?? '-'}</span>
                                                     )}
                                                 </div>
                                                 {ad.status === 'expired' && (
@@ -505,7 +505,7 @@ export default function AdminAdvertisementsIndex({ ads: initialAds, search: init
                                         <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs mb-3 ml-7">
                                             <div>
                                                 <p className="text-gray-400 dark:text-neutral-500">Kategorija</p>
-                                                <p className="text-gray-700 dark:text-neutral-300 font-medium">{ad.category?.name ?? '—'}</p>
+                                                <p className="text-gray-700 dark:text-neutral-300 font-medium">{ad.category?.name ?? '-'}</p>
                                             </div>
                                             <div>
                                                 <p className="text-gray-400 dark:text-neutral-500">Korisnik</p>
@@ -513,7 +513,7 @@ export default function AdminAdvertisementsIndex({ ads: initialAds, search: init
                                             </div>
                                             <div>
                                                 <p className="text-gray-400 dark:text-neutral-500">Cena</p>
-                                                <p className="font-semibold text-orange-600">{ad.price || '—'}</p>
+                                                <p className="font-semibold text-orange-600">{ad.price || '-'}</p>
                                             </div>
                                             <div>
                                                 <p className="text-gray-400 dark:text-neutral-500">Datum</p>

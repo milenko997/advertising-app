@@ -9,7 +9,7 @@ Vaš oglas **"{{ $adTitle }}"** ističe **{{ $expiresAt }}**. Nakon isteka oglas
 Pogledajte oglas
 @endcomponent
 
-Obnovu možete izvršiti sa stranice **Moji oglasi** — oglas ostaje aktivan još 60 dana od momenta obnavljanja.
+Oglas možete obnoviti na stranici **Moji oglasi** i biće aktivan još 60 dana od obnove.
 
 Srdačan pozdrav,
 

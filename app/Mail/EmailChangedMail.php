@@ -16,7 +16,7 @@ class EmailChangedMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Email adresa naloga je promenjena — Transporteri');
+        return new Envelope(subject: 'Email adresa naloga je promenjena | Transporteri');
     }
 
     public function content(): Content

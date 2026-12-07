@@ -131,10 +131,10 @@ export default function Show({ ad, isSaved, reviews: initialReviews, hasMoreRevi
     const dateLabel = ad.created_at !== ad.updated_at ? 'Ažurirano' : 'Objavljeno';
     const dateValue = ad.created_at !== ad.updated_at ? ad.updated_at : ad.created_at;
 
-    const pageTitle   = `${ad.title} — Transporteri`;
+    const pageTitle   = `${ad.title} | Transporteri`;
     const description = ad.description
         ? ad.description.replace(/\s+/g, ' ').trim().slice(0, 160)
-        : `${ad.title} — oglas objavljen na Transporterima, portalu za transport i logistiku u Srbiji.`;
+        : `${ad.title}, oglas na Transporterima, portalu za transport i logistiku u Srbiji.`;
     const imageUrl    = ad.image
         ? `${appUrl}/storage/${ad.image}`
         : `${appUrl}/og-default.png`;

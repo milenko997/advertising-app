@@ -15,7 +15,7 @@ class ReviewDeletedMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Recenzija obrisana — Transporteri');
+        return new Envelope(subject: 'Recenzija obrisana | Transporteri');
     }
 
     public function content(): Content

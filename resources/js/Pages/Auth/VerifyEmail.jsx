@@ -14,7 +14,7 @@ export default function VerifyEmail({ status }) {
     return (
         <GuestLayout>
             <Head>
-                <title>Verifikacija emaila — Transporteri</title>
+                <title>Verifikacija emaila | Transporteri</title>
             </Head>
 
             {/* Icon */}

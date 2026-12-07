@@ -38,7 +38,7 @@ export default function AppLayout({ children, header }) {
                             Potvrdite email adresu <strong>{auth.user.email}</strong> da biste mogli da postavljate oglase i recenzije.
                         </span>
                         {verificationSent ? (
-                            <span className="text-emerald-700 dark:text-emerald-300 font-medium">Link je poslat — proverite inbox i spam.</span>
+                            <span className="text-emerald-700 dark:text-emerald-300 font-medium">Link je poslat. Proverite inbox i spam folder.</span>
                         ) : (
                             <button
                                 type="button"

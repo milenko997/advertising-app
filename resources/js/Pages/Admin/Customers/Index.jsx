@@ -56,7 +56,7 @@ export default function CustomersIndex({ customers: initialCustomers, search: in
 
     return (
         <AppLayout>
-            <Head title="Korisnici — Admin" />
+            <Head title="Korisnici | Admin" />
             <div id="page-admin-customers" className="py-8">
                 <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 

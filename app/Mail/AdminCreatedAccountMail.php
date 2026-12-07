@@ -16,7 +16,7 @@ class AdminCreatedAccountMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Vaš nalog je kreiran — Transporteri');
+        return new Envelope(subject: 'Vaš nalog je kreiran | Transporteri');
     }
 
     public function content(): Content

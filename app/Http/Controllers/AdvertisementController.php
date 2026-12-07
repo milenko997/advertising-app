@@ -60,8 +60,8 @@ class AdvertisementController extends Controller
 
         view()->share('meta', [
             'title'       => $search
-                ? '"' . $search . '" — Transporteri'
-                : 'Transporteri — Oglasi za transport i logistiku u Srbiji',
+                ? '"' . $search . '" | Transporteri'
+                : 'Transporteri | Oglasi za transport i logistiku u Srbiji',
             'description' => 'Pregledajte kamione, kombije, prikolice i logističke usluge širom Srbije. Pronađite pouzdane prevoznike ili postavite oglas besplatno.',
             'url'         => url('/'),
         ]);
@@ -95,7 +95,7 @@ class AdvertisementController extends Controller
         }
 
         view()->share('meta', [
-            'title'       => $ad->title . ' — ' . config('app.name'),
+            'title'       => $ad->title . ' | ' . config('app.name'),
             'description' => Str::limit(strip_tags($ad->description), 160),
             'image'       => $ad->image ? url('storage/' . $ad->image) : null,
             'url'         => url('/oglas/' . $ad->slug),
@@ -198,8 +198,8 @@ class AdvertisementController extends Controller
         }
 
         view()->share('meta', [
-            'title'       => $category->name . ' — oglasi za transport u Srbiji',
-            'description' => $ads->total() . ' ' . ($ads->total() === 1 ? 'oglas' : 'oglasa') . ' u kategoriji ' . $category->name . ' — kamioni, kombiji i teretna vozila dostupna širom Srbije na Transporterima.',
+            'title'       => $category->name . ' | Oglasi za transport u Srbiji',
+            'description' => $ads->total() . ' ' . ($ads->total() === 1 ? 'oglas' : 'oglasa') . ' u kategoriji ' . $category->name . '. Kamioni, kombiji i teretna vozila širom Srbije na Transporterima.',
             'url'         => url()->current(),
         ]);
 
@@ -272,8 +272,8 @@ class AdvertisementController extends Controller
         $total = $ads->total();
 
         view()->share('meta', [
-            'title'       => $category->name . ' u ' . $cityName . ' — oglasi | Transporteri',
-            'description' => $total . ' ' . ($total === 1 ? 'oglas' : 'oglasa') . ' u kategoriji ' . $category->name . ' u ' . $cityName . ' — pronađite pouzdane prevoznike na Transporterima.',
+            'title'       => $category->name . ' u ' . $cityName . ' | Oglasi | Transporteri',
+            'description' => $total . ' ' . ($total === 1 ? 'oglas' : 'oglasa') . ' u kategoriji ' . $category->name . ' u ' . $cityName . '. Pronađite pouzdane prevoznike na Transporterima.',
             'url'         => url()->current(),
         ]);
 

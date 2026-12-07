@@ -20,7 +20,7 @@ export default function CustomersCreate() {
 
     return (
         <AppLayout>
-            <Head title="Novi korisnik — Admin" />
+            <Head title="Novi korisnik | Admin" />
             <div id="page-admin-create-customer" className="py-8">
                 <div className="max-w-xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -72,7 +72,7 @@ export default function CustomersCreate() {
                                     className={inputClass}
                                 />
                                 {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password}</p>}
-                                <p className="mt-1 text-xs text-gray-500 dark:text-neutral-400">Lozinka se ne šalje mejlom — korisnik dobija link da postavi svoju.</p>
+                                <p className="mt-1 text-xs text-gray-500 dark:text-neutral-400">Lozinka se ne šalje mejlom. Korisnik dobija link da postavi svoju.</p>
                             </div>
 
                             <div>

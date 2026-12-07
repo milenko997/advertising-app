@@ -25,7 +25,7 @@ const faqs = [
         items: [
             {
                 q: 'Kako da postavim oglas?',
-                a: 'Nakon prijave, kliknite na narandžasto dugme "Postavi oglas" u navigacionoj traci. Popunite detalje o vašem vozilu ili usluzi — naslov, opis, kategoriju, lokaciju, cenu i kontakt telefon — a zatim potvrdite.',
+                a: 'Nakon prijave, kliknite na narandžasto dugme "Postavi oglas" u navigacionoj traci. Unesite podatke o vozilu ili usluzi (naslov, opis, kategoriju, lokaciju, cenu i kontakt telefon) i potvrdite.',
             },
             {
                 q: 'Koliko oglasa mogu da postavim?',
@@ -100,7 +100,7 @@ const faqs = [
             },
             {
                 q: 'Kako da obrišem nalog?',
-                a: 'Idite na stranicu vašeg profila, skrolujte do odeljka "Brisanje naloga" i pratite uputstvo. Brisanje je trajno — svi vaši oglasi i podaci biće odmah uklonjeni.',
+                a: 'Idite na stranicu vašeg profila, skrolujte do odeljka "Brisanje naloga" i pratite uputstvo. Brisanje je trajno. Svi vaši oglasi i podaci biće odmah uklonjeni.',
             },
         ],
     },
@@ -140,17 +140,17 @@ export default function Faq() {
     return (
         <AppLayout>
             <Head>
-                <title>Česta pitanja — Transporteri</title>
-                <meta name="description" content="Često postavljana pitanja o Transporterima — kako da postavljate oglase, pretražujete vozila, obnavljate listinge i više." />
+                <title>Česta pitanja | Transporteri</title>
+                <meta name="description" content="Odgovori na najčešća pitanja o Transporterima: kako da postavite oglas, pretražujete vozila, obnovite oglas i drugo." />
                 <meta property="og:type"        content="website" />
                 <meta property="og:site_name"   content="Transporteri" />
-                <meta property="og:title"       content="Česta pitanja — Transporteri" />
-                <meta property="og:description" content="Često postavljana pitanja o Transporterima — kako da postavljate oglase, pretražujete vozila, obnavljate listinge i više." />
+                <meta property="og:title"       content="Česta pitanja | Transporteri" />
+                <meta property="og:description" content="Odgovori na najčešća pitanja o Transporterima: kako da postavite oglas, pretražujete vozila, obnovite oglas i drugo." />
                 <meta property="og:image"       content={`${appUrl}/og-default.png`} />
                 <meta property="og:url"         content={`${appUrl}${url}`} />
                 <meta name="twitter:card"        content="summary_large_image" />
-                <meta name="twitter:title"       content="Česta pitanja — Transporteri" />
-                <meta name="twitter:description" content="Često postavljana pitanja o Transporterima — kako da postavljate oglase, pretražujete vozila, obnavljate listinge i više." />
+                <meta name="twitter:title"       content="Česta pitanja | Transporteri" />
+                <meta name="twitter:description" content="Odgovori na najčešća pitanja o Transporterima: kako da postavite oglas, pretražujete vozila, obnovite oglas i drugo." />
                 <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
                     "@context": "https://schema.org",
                     "@type": "FAQPage",

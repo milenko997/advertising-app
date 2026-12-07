@@ -56,7 +56,7 @@ export default function Privacy() {
 
                         <Section title="1. Ko smo mi">
                             <p>
-                                Transporteri je online marketplace za profesionalce iz oblasti transporta i teretnih usluga sa sedištem u Beogradu, Srbija. Za sva pitanja u vezi sa privatnošću, možete nas kontaktirati na <a href="mailto:info@transporteri.rs" className="text-orange-500 hover:underline">info@transporteri.rs</a>.
+                                Transporteri je online marketplace za profesionalce iz oblasti transporta i teretnih usluga sa sedištem u Novom Sadu, Srbija. Za sva pitanja u vezi sa privatnošću, možete nas kontaktirati na <a href="mailto:info@transporteri.rs" className="text-orange-500 hover:underline">info@transporteri.rs</a>.
                             </p>
                         </Section>
 

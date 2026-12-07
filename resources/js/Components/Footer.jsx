@@ -174,6 +174,17 @@ export default function Footer() {
                     <p className="text-xs text-neutral-500">
                         © {year} Transporteri. Sva prava zadržana.
                     </p>
+                    <p className="text-xs text-neutral-500">
+                        Sajt izradio{' '}
+                        <a
+                            href="https://milixdev.com/"
+                            target="_blank"
+                            rel="noopener"
+                            className="text-neutral-400 hover:text-white transition-colors"
+                        >
+                            Milix Development
+                        </a>
+                    </p>
                 </div>
 
             </div>

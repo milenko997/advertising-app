@@ -146,7 +146,7 @@ export default function Terms() {
 
                         <Section title="10. Merodavno pravo">
                             <p>
-                                Ovi uslovi su regulisani i tumače se u skladu sa zakonima Republike Srbije. Svi sporovi će biti rešavani pred sudovima u Beogradu, Srbija.
+                                Ovi uslovi su regulisani i tumače se u skladu sa zakonima Republike Srbije. Svi sporovi će biti rešavani pred sudovima u Novom Sadu, Srbija.
                             </p>
                         </Section>
 

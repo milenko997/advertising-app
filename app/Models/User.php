@@ -112,6 +112,12 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->account_type === 'company';
     }
 
+    /** A company account an admin has checked against the APR register. */
+    public function isVerifiedCompany(): bool
+    {
+        return $this->isCompany() && (bool) $this->companyProfile?->isVerified();
+    }
+
     /**
      * Name to address the user by in emails: the company name for company
      * accounts, the person's name otherwise.

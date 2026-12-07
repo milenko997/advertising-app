@@ -40,18 +40,24 @@ class AdminCustomerController extends Controller
             ->when($search, fn ($q) => $q->where(fn ($q) => $q
                 ->where('name', 'like', "%{$search}%")
                 ->orWhere('email', 'like', "%{$search}%")
+                ->orWhereHas('companyProfile', fn ($q) => $q
+                    ->where('company_name', 'like', "%{$search}%")
+                    ->orWhere('pib', 'like', "%{$search}%"))
             ))
+            ->with('companyProfile')
             ->latest()
             ->paginate(21);
 
         $customers = $paginator->getCollection()->map(fn ($u) => [
-            'id'         => $u->id,
-            'slug'       => $u->slug,
-            'name'       => $u->name,
-            'email'      => $u->email,
-            'role'       => $u->role->value,
-            'avatar'     => $u->avatar,
-            'created_at' => $u->created_at->format('d.m.Y'),
+            'id'           => $u->id,
+            'slug'         => $u->slug,
+            'name'         => $u->name,
+            'email'        => $u->email,
+            'role'         => $u->role->value,
+            'avatar'       => $u->avatar,
+            'created_at'   => $u->created_at->format('d.m.Y'),
+            'company_name' => $u->isCompany() ? $u->companyProfile?->company_name : null,
+            'company_verified' => $u->isVerifiedCompany(),
         ])->values();
 
         if ($request->ajax() && !$request->hasHeader('X-Inertia')) {
@@ -117,6 +123,8 @@ class AdminCustomerController extends Controller
         abort_if($customer->isSuperAdmin(), 403);
         abort_if($customer->role === UserRole::Admin && !auth()->user()->isSuperAdmin(), 403);
 
+        $cp = $customer->isCompany() ? $customer->companyProfile : null;
+
         return Inertia::render('Admin/Customers/Edit', [
             'customer' => [
                 'id'     => $customer->id,
@@ -126,6 +134,15 @@ class AdminCustomerController extends Controller
                 'role'   => $customer->role,
                 'phone'  => $customer->phone,
                 'avatar' => $customer->avatar,
+                'company' => $cp ? [
+                    'company_name' => $cp->company_name,
+                    'pib'          => $cp->pib,
+                    'maticni_broj' => $cp->maticni_broj,
+                    'address'      => $cp->address,
+                    'city'         => $cp->city,
+                    'website'      => $cp->website,
+                    'verified_at'  => $cp->verified_at?->format('d.m.Y'),
+                ] : null,
             ],
         ]);
     }
@@ -164,6 +181,33 @@ class AdminCustomerController extends Controller
         } catch (\Throwable $e) { report($e); }
 
         return redirect()->route('admin.korisnici.index')->with('success', 'Korisnik je uspešno ažuriran.');
+    }
+
+    /**
+     * Grant or remove the "Verifikovana firma" badge. The admin checks the
+     * company name, PIB and matični broj in the APR register first; changing
+     * any of those later removes the badge again (see CompanyProfile).
+     */
+    public function toggleCompanyVerification(User $customer): RedirectResponse
+    {
+        abort_if($customer->isSuperAdmin(), 403);
+        abort_if($customer->role === UserRole::Admin && !auth()->user()->isSuperAdmin(), 403);
+
+        $profile = $customer->isCompany() ? $customer->companyProfile : null;
+        abort_if(! $profile, 422, 'Korisnik nije registrovan kao firma.');
+
+        $verifying = ! $profile->isVerified();
+        $profile->verified_at = $verifying ? now() : null;
+        $profile->save();
+
+        AdminAction::record(
+            $verifying ? 'company_verified' : 'company_unverified',
+            "Firma {$profile->company_name} (PIB {$profile->pib}), korisnik {$customer->email}"
+        );
+
+        return back()->with('success', $verifying
+            ? 'Firma je označena kao verifikovana.'
+            : 'Verifikacija firme je uklonjena.');
     }
 
     public function destroy(User $customer): RedirectResponse

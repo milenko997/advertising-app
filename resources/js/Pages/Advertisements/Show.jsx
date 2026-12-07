@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, usePage, router, Head } from '@inertiajs/react';
 import axios from 'axios';
 import AppLayout from '@/Layouts/AppLayout';
+import VerifiedBadge from '@/Components/VerifiedBadge';
 import { PAYLOAD_CONFIG } from '@/config/categoryFields';
 import ShareButton from '@/Components/ShareButton';
 import ReportButton from '@/Components/ReportButton';
@@ -409,6 +410,7 @@ export default function Show({ ad, isSaved, reviews: initialReviews, hasMoreRevi
                                                         <span className="text-xs text-gray-400 dark:text-neutral-500">({reviewsTotal})</span>
                                                     </div>
                                                 )}
+                                                {ad.user.company_verified && <VerifiedBadge size="sm" className="mt-0.5" />}
                                                 {avgRating === null && (
                                                     <p className="text-xs text-gray-400 dark:text-neutral-500">Pogledaj profil</p>
                                                 )}

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import VerifiedBadge from '@/Components/VerifiedBadge';
 import axios from 'axios';
 
 export default function CustomersIndex({ customers: initialCustomers, search: initialSearch = '' }) {
@@ -79,7 +80,7 @@ export default function CustomersIndex({ customers: initialCustomers, search: in
                             type="search"
                             value={search}
                             onChange={handleSearchChange}
-                            placeholder="Pretraži po imenu ili email-u…"
+                            placeholder="Pretraži po imenu, email-u, firmi ili PIB-u…"
                             className="w-full sm:w-80 px-4 py-2 text-sm border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent dark:bg-neutral-700 dark:border-neutral-600 dark:text-neutral-100 dark:placeholder-neutral-400"
                         />
                     </div>
@@ -119,7 +120,15 @@ export default function CustomersIndex({ customers: initialCustomers, search: in
                                                         {customer.name.charAt(0).toUpperCase()}
                                                     </div>
                                                 )}
-                                                <span className="font-medium text-gray-900 dark:text-neutral-100 text-sm">{customer.name}</span>
+                                                <div className="min-w-0">
+                                                    <span className="font-medium text-gray-900 dark:text-neutral-100 text-sm">{customer.name}</span>
+                                                    {customer.company_name && (
+                                                        <p className="text-xs text-gray-500 dark:text-neutral-400 flex items-center gap-1.5 flex-wrap">
+                                                            {customer.company_name}
+                                                            {customer.company_verified && <VerifiedBadge size="sm" />}
+                                                        </p>
+                                                    )}
+                                                </div>
                                             </div>
                                         </td>
                                         <td className="px-6 py-4 text-sm text-gray-600 dark:text-neutral-400">{customer.email}</td>
@@ -171,6 +180,12 @@ export default function CustomersIndex({ customers: initialCustomers, search: in
                                         )}
                                         <div className="flex-1 min-w-0">
                                             <p className="font-medium text-gray-900 dark:text-neutral-100 text-sm">{customer.name}</p>
+                                            {customer.company_name && (
+                                                <p className="text-xs text-gray-500 dark:text-neutral-400 flex items-center gap-1.5 flex-wrap">
+                                                    {customer.company_name}
+                                                    {customer.company_verified && <VerifiedBadge size="sm" />}
+                                                </p>
+                                            )}
                                             <p className="text-xs text-gray-500 dark:text-neutral-400 truncate">{customer.email}</p>
                                         </div>
                                         <span className={`shrink-0 inline-flex px-2 py-0.5 text-xs font-medium rounded-full ${

@@ -87,6 +87,7 @@ Route::middleware(['auth', 'isAdmin'])->prefix('admin')->name('admin.')->group(f
     Route::patch('/oglasi/{advertisement}/pin-category', [AdminAdvertisementController::class, 'togglePinCategory'])->name('advertisements.pin-category');
     Route::patch('/oglasi/{advertisement}/obnovi', [AdminAdvertisementController::class, 'renew'])->name('advertisements.renew');
     Route::post('/oglasi/bulk-action', [AdminAdvertisementController::class, 'bulkAction'])->name('advertisements.bulk');
+    Route::patch('/korisnici/{customer}/verifikacija', [AdminCustomerController::class, 'toggleCompanyVerification'])->name('korisnici.verify');
     Route::resource('/korisnici', AdminCustomerController::class)
         ->except(['show'])
         ->parameters(['korisnici' => 'customer']);

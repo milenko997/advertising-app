@@ -24,6 +24,8 @@ class AdminAction extends Model
         'user_created'      => 'Novi korisnik',
         'user_updated'      => 'Izmena korisnika',
         'user_deleted'      => 'Brisanje korisnika',
+        'company_verified'   => 'Verifikacija firme',
+        'company_unverified' => 'Uklonjena verifikacija firme',
         'category_created'  => 'Nova kategorija',
         'category_updated'  => 'Izmena kategorije',
         'category_deleted'  => 'Brisanje kategorije',

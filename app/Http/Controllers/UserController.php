@@ -81,6 +81,7 @@ class UserController extends Controller
                     'company_name' => $user->companyProfile?->company_name,
                     'city'         => $user->companyProfile?->city,
                     'website'      => $user->companyProfile?->website,
+                    'verified'     => $user->isVerifiedCompany(),
                 ] : null,
             ],
             'ads'            => $this->paginationData($ads, $ads->map($formatAd)->values()->all()),

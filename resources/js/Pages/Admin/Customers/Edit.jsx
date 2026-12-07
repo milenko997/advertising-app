@@ -1,6 +1,7 @@
-import { Head, useForm, Link, usePage } from '@inertiajs/react';
+import { Head, useForm, Link, usePage, router } from '@inertiajs/react';
 import { useState, useRef } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
+import VerifiedBadge from '@/Components/VerifiedBadge';
 
 export default function CustomersEdit({ customer }) {
     const { auth } = usePage().props;
@@ -20,6 +21,20 @@ export default function CustomersEdit({ customer }) {
         customer.avatar ? `/storage/${customer.avatar}` : null
     );
     const fileRef = useRef(null);
+    const [verifying, setVerifying] = useState(false);
+    const company = customer.company;
+
+    const toggleVerification = () => {
+        const question = company.verified_at
+            ? 'Ukloniti oznaku verifikovane firme?'
+            : 'Da li ste proverili naziv, PIB i matični broj u registru APR-a?';
+        if (!window.confirm(question)) return;
+        router.patch(`/admin/korisnici/${customer.slug}/verifikacija`, {}, {
+            preserveScroll: true,
+            onStart: () => setVerifying(true),
+            onFinish: () => setVerifying(false),
+        });
+    };
 
     const submit = (e) => {
         e.preventDefault();
@@ -172,6 +187,55 @@ export default function CustomersEdit({ customer }) {
                             </div>
                         </form>
                     </div>
+
+                    {company && (
+                        <div className="mt-6 bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 shadow-sm p-6">
+                            <div className="flex items-start justify-between gap-3 mb-4">
+                                <div>
+                                    <h2 className="text-base font-semibold text-gray-900 dark:text-neutral-100">Podaci o firmi</h2>
+                                    <p className="text-xs text-gray-500 dark:text-neutral-400 mt-0.5">
+                                        {company.verified_at
+                                            ? `Verifikovana ${company.verified_at}.`
+                                            : 'Firma nije verifikovana.'}
+                                    </p>
+                                </div>
+                                {company.verified_at && <VerifiedBadge />}
+                            </div>
+
+                            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
+                                {[
+                                    ['Naziv firme', company.company_name],
+                                    ['PIB', company.pib],
+                                    ['Matični broj', company.maticni_broj],
+                                    ['Grad', company.city],
+                                    ['Adresa', company.address],
+                                    ['Sajt', company.website],
+                                ].map(([label, value]) => (
+                                    <div key={label}>
+                                        <dt className="text-xs text-gray-500 dark:text-neutral-400">{label}</dt>
+                                        <dd className="text-gray-900 dark:text-neutral-100 break-words">{value || '-'}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+
+                            <p className="mt-4 text-xs text-gray-500 dark:text-neutral-400">
+                                Pre verifikacije proverite naziv, PIB i matični broj u registru{' '}
+                                <a href="https://www.apr.gov.rs/" target="_blank" rel="noopener noreferrer" className="text-orange-600 hover:underline">APR-a</a>.
+                                Ako firma kasnije promeni neki od ovih podataka, oznaka se sama uklanja.
+                            </p>
+
+                            <button
+                                type="button"
+                                onClick={toggleVerification}
+                                disabled={verifying}
+                                className={company.verified_at
+                                    ? 'mt-4 px-4 py-2 text-sm font-medium rounded-lg border border-red-200 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50 transition'
+                                    : 'mt-4 px-4 py-2 text-sm font-medium rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 transition'}
+                            >
+                                {company.verified_at ? 'Ukloni verifikaciju' : 'Označi kao verifikovanu'}
+                            </button>
+                        </div>
+                    )}
                 </div>
             </div>
         </AppLayout>

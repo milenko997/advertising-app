@@ -21,6 +21,31 @@ class CompanyProfile extends Model
         'website',
     ];
 
+    // verified_at is deliberately not fillable: only an admin sets it.
+    protected $casts = [
+        'verified_at' => 'datetime',
+    ];
+
+    /** Fields an admin checks against the APR register when verifying. */
+    public const VERIFIED_FIELDS = ['company_name', 'pib', 'maticni_broj'];
+
+    protected static function booted(): void
+    {
+        // A verification covers the name and registry numbers the admin checked.
+        // If the company changes any of them, the badge goes until it is checked again.
+        static::saving(function (CompanyProfile $profile) {
+            if ($profile->exists && $profile->verified_at && $profile->isDirty(self::VERIFIED_FIELDS)
+                && ! $profile->isDirty('verified_at')) {
+                $profile->verified_at = null;
+            }
+        });
+    }
+
+    public function isVerified(): bool
+    {
+        return $this->verified_at !== null;
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

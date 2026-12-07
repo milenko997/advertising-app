@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, usePage, router, Head } from '@inertiajs/react';
 import axios from 'axios';
 import AppLayout from '@/Layouts/AppLayout';
+import VerifiedBadge from '@/Components/VerifiedBadge';
 import AdCard from '@/Components/AdCard';
 import { StarRating, ReviewCard, ReviewForm } from '@/Components/ReviewWidgets';
 
@@ -162,9 +163,12 @@ export default function UserShow({ user, ads, favoritedIds: initialFavoritedIds,
                             )}
                             <div>
                                 {user.account_type === 'company' && (
-                                    <span className="inline-block px-2 py-0.5 bg-orange-50 dark:bg-orange-900/20 text-orange-600 text-xs font-semibold rounded mb-1.5">
-                                        Kompanija
-                                    </span>
+                                    <div className="flex items-center gap-1.5 flex-wrap mb-1.5">
+                                        <span className="inline-block px-2 py-0.5 bg-orange-50 dark:bg-orange-900/20 text-orange-600 text-xs font-semibold rounded">
+                                            Kompanija
+                                        </span>
+                                        {user.company_profile?.verified && <VerifiedBadge />}
+                                    </div>
                                 )}
                                 <h1 className="text-xl font-bold text-gray-900 dark:text-neutral-100">
                                     {user.account_type === 'company' && user.company_profile?.company_name

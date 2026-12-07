@@ -43,6 +43,7 @@ class AdvertisementResource extends JsonResource
                 'company_name' => $this->user->account_type === 'company' && $this->user->relationLoaded('companyProfile')
                     ? $this->user->companyProfile?->company_name
                     : null,
+                'company_verified' => $this->user->relationLoaded('companyProfile') && $this->user->isVerifiedCompany(),
             ] : null),
             'images'       => $this->whenLoaded('images', fn () =>
                 $this->images->map(fn ($img) => [

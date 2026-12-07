@@ -59,7 +59,7 @@ class ProfileController extends Controller
             'name'         => ['required', 'string', 'min:2', 'max:50', 'regex:/^[\pL\s\'\-]+$/u'],
             'email'        => 'required|email:rfc|max:255|unique:users,email,' . $user->id,
             'phone'        => ['nullable', 'regex:/^\+?[0-9][0-9 \-\(\)\.]{5,19}$/'],
-            'avatar'       => 'nullable|image|mimes:jpeg,png,jpg,gif|max:1900',
+            'avatar'       => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:1900|dimensions:max_width=8192,max_height=8192',
             'account_type' => ['sometimes', 'string', 'in:personal,company'],
         ];
 
@@ -69,24 +69,24 @@ class ProfileController extends Controller
             $companyMessages = CompanyProfile::validationMessages();
         }
 
+        // Case-insensitive: older accounts may have mixed-case emails stored.
+        $emailChanged = $request->email !== Str::lower($user->email);
+
+        // Changing the login email needs the password, so a hijacked session
+        // can't move the account to another mailbox and take it over.
+        if ($emailChanged) {
+            $rules['current_password'] = ['required', 'string', 'current_password'];
+        }
+
         $request->validate($rules, [
             'name.min'    => 'Ime mora imati najmanje 2 karaktera.',
             'name.max'    => 'Ime ne sme imati više od 50 karaktera.',
             'name.regex'  => 'Ime sme sadržati samo slova, razmake, crtice i apostrofe.',
             'email.email' => 'Unesite ispravnu email adresu.',
             'phone.regex' => 'Unesite ispravan broj telefona (cifre, razmaci, +, -, zagrade).',
+            'current_password.required'         => 'Unesite trenutnu lozinku da biste promenili email adresu.',
+            'current_password.current_password' => 'Trenutna lozinka nije ispravna.',
         ] + $companyMessages);
-
-        // Case-insensitive: older accounts may have mixed-case emails stored.
-        $emailChanged = $request->email !== Str::lower($user->email);
-
-        // A hijacked session must not be enough to move the account to another
-        // mailbox (and then take it over via password reset).
-        if ($emailChanged && ! Hash::check((string) $request->input('email_current_password'), $user->password)) {
-            return back()->withErrors([
-                'email_current_password' => 'Za promenu emaila unesite ispravnu trenutnu lozinku.',
-            ])->withInput($request->except('email_current_password', 'avatar'));
-        }
 
         $oldEmail = $user->email;
 

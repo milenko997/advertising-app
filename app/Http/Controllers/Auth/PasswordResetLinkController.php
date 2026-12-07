@@ -39,8 +39,9 @@ class PasswordResetLinkController extends Controller
         ]);
 
         try {
-            $status = Password::sendResetLink($request->only('email'));
+            Password::sendResetLink($request->only('email'));
         } catch (\Throwable $e) {
+            // Mail transport failure: tell the user to retry instead of a 500.
             report($e);
 
             return back()->withInput($request->only('email'))->withErrors([
@@ -48,9 +49,7 @@ class PasswordResetLinkController extends Controller
             ]);
         }
 
-        return $status == Password::RESET_LINK_SENT
-                    ? back()->with('status', __($status))
-                    : back()->withInput($request->only('email'))
-                            ->withErrors(['email' => __($status)]);
+        // Always report success so the form doesn't reveal which emails have accounts.
+        return back()->with('status', __(Password::RESET_LINK_SENT));
     }
 }

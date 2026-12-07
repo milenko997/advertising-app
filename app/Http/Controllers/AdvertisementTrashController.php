@@ -68,14 +68,14 @@ class AdvertisementTrashController extends Controller
         $ad = Advertisement::findOrFail($id);
         $this->authorize('update', $ad);
 
+        // Renewal bumps the ad to the top of listings, so it is limited to ads that
+        // expired or expire within RENEW_WINDOW_DAYS (when the reminder is sent).
         if (! $ad->canBeRenewed()) {
             return back()->with('error', 'Oglas se može obnoviti tek kada istekne ili u poslednjih '
                 . Advertisement::RENEW_WINDOW_DAYS . ' dana pre isteka.');
         }
 
-        $ad->created_at = now();
-        $ad->expires_at = now()->addDays(Advertisement::EXPIRY_DAYS);
-        $ad->save();
+        $ad->renew();
 
         return back()->with('success', 'Oglas je obnovljen na još ' . Advertisement::EXPIRY_DAYS . ' dana.');
     }

@@ -42,6 +42,20 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_unknown_email_and_wrong_password_get_the_same_error()
+    {
+        $user = User::factory()->create();
+
+        $this->post(route('login'), ['email' => 'nobody@example.com', 'password' => 'password']);
+        $unknownEmail = session('errors')->getBag('default')->toArray();
+
+        $this->post(route('login'), ['email' => $user->email, 'password' => 'wrong-password']);
+        $wrongPassword = session('errors')->getBag('default')->toArray();
+
+        $this->assertSame($unknownEmail, $wrongPassword);
+        $this->assertGuest();
+    }
+
     public function test_login_is_case_insensitive_for_email()
     {
         User::factory()->create(['email' => 'korisnik@example.com']);
@@ -49,20 +63,6 @@ class AuthenticationTest extends TestCase
         $this->post(route('login'), ['email' => 'Korisnik@Example.com', 'password' => 'password']);
 
         $this->assertAuthenticated();
-    }
-
-    public function test_unknown_email_and_wrong_password_give_the_same_error()
-    {
-        $user = User::factory()->create();
-
-        $this->post(route('login'), ['email' => 'nepostojeci@example.com', 'password' => 'password']);
-        $unknown = session('errors')->first('email');
-
-        $this->post(route('login'), ['email' => $user->email, 'password' => 'pogresna']);
-        $wrong = session('errors')->first('email');
-
-        $this->assertSame($unknown, $wrong);
-        $this->assertSame(__('auth.failed'), $wrong);
     }
 
     public function test_super_admin_is_redirected_to_admin_dashboard()

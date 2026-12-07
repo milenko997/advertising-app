@@ -30,8 +30,9 @@ export default function CategoriesIndex({ categories: initialCategories, search:
         if (!confirm('Da li ste sigurni?')) return;
         router.delete(`/admin/kategorije/${slug}`, {
             onSuccess: (page) => {
-                if (page.props.flash?.error) return; // deletion was refused
-                setCategoryList(prev => prev.filter(c => c.slug !== slug));
+                if (!page.props.flash?.error) {
+                    setCategoryList(prev => prev.filter(c => c.slug !== slug));
+                }
             },
         });
     };

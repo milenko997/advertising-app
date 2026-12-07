@@ -38,7 +38,6 @@ class AdminCustomerSecurityTest extends TestCase
             ->delete(route('admin.korisnici.destroy', $customer))
             ->assertRedirect(route('admin.korisnici.index'));
 
-        // DeleteUserDataJob permanently removes the user and their data.
         $this->assertDatabaseMissing('users', ['id' => $customer->id]);
     }
 }

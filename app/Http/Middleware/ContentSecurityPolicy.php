@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Vite;
 
 class ContentSecurityPolicy
 {
@@ -12,6 +13,7 @@ class ContentSecurityPolicy
         if (!app()->environment('local')) {
             $nonce = base64_encode(random_bytes(16));
             view()->share('cspNonce', $nonce);
+            Vite::useCspNonce($nonce);
         }
 
         $response = $next($request);
@@ -20,20 +22,14 @@ class ContentSecurityPolicy
             return $response;
         }
 
-        // Google reCAPTCHA v3 (www.google.com, www.gstatic.com) and Google Analytics
-        // (googletagmanager.com, *.google-analytics.com) must be allowed explicitly,
-        // otherwise their scripts are blocked and reCAPTCHA silently stops working.
-        $google    = 'https://www.google.com https://www.gstatic.com';
-        $analytics = 'https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com';
-
         $response->headers->set('Content-Security-Policy', implode('; ', [
             "default-src 'self'",
-            "script-src 'self' 'nonce-{$nonce}' {$google} {$analytics}",
+            "script-src 'self' 'nonce-{$nonce}' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.googletagmanager.com",
             "style-src 'self' https://fonts.googleapis.com 'unsafe-inline'",
             "font-src 'self' https://fonts.gstatic.com",
-            "img-src 'self' data: blob: {$analytics}",
-            "connect-src 'self' https://www.google.com {$analytics}",
-            "frame-src https://www.google.com https://recaptcha.google.com",
+            "img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com",
+            "connect-src 'self' https://www.google.com/recaptcha/ https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
+            "frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/",
             "object-src 'none'",
             "base-uri 'self'",
             "frame-ancestors 'none'",

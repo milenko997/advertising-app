@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -40,7 +42,7 @@ class ProfileTest extends TestCase
                 'name'  => 'New Name',
                 'email' => 'new@example.com',
                 'phone' => null,
-                'email_current_password' => 'password',
+                'current_password' => 'password',
             ])
             ->assertRedirect();
 
@@ -101,5 +103,37 @@ class ProfileTest extends TestCase
                 'password_confirmation' => 'NewPassword1',
             ])
             ->assertSessionHasErrors('current_password');
+    }
+
+    public function test_changing_email_requires_current_password(): void
+    {
+        $user = User::factory()->customer()->create(['name' => 'Me', 'email' => 'me@example.com']);
+
+        $this->actingAs($user)
+            ->put(route('profile.update'), ['name' => 'Me', 'email' => 'attacker@example.com'])
+            ->assertSessionHasErrors('current_password');
+
+        $this->actingAs($user)
+            ->put(route('profile.update'), ['name' => 'Me', 'email' => 'attacker@example.com', 'current_password' => 'wrong-password'])
+            ->assertSessionHasErrors('current_password');
+
+        $this->assertEquals('me@example.com', $user->fresh()->email);
+    }
+
+    public function test_avatar_with_huge_dimensions_is_rejected_before_processing(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->customer()->create(['name' => 'Me', 'email' => 'me@example.com']);
+
+        $this->actingAs($user)
+            ->put(route('profile.update'), [
+                'name'   => 'Me',
+                'email'  => 'me@example.com',
+                'avatar' => UploadedFile::fake()->image('huge.png', 9000, 10),
+            ])
+            ->assertSessionHasErrors('avatar');
+
+        $this->assertNull($user->fresh()->avatar);
+        $this->assertEmpty(Storage::disk('public')->allFiles());
     }
 }

@@ -15,6 +15,11 @@ use Illuminate\Validation\ValidationException;
 class LoginRequest extends FormRequest
 {
     /**
+     * Bcrypt hash checked when the email is unknown, so both failure paths take the same time.
+     */
+    private const DUMMY_HASH = '$2y$10$198Ht5WOyvXN2Y0Zyz4sb.tA3/FVk3EE0HDbMXsQyp4pjK4xcXqSO';
+
+    /**
      * Determine if the user is authorized to make this request.
      *
      * @return bool
@@ -26,6 +31,7 @@ class LoginRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        // Emails are stored lowercase; accept any casing at login.
         $this->merge(['email' => Str::lower(trim((string) $this->input('email')))]);
     }
 
@@ -39,7 +45,7 @@ class LoginRequest extends FormRequest
         return [
             'email'            => ['required', 'string', 'email'],
             'password'         => ['required', 'string'],
-            'recaptcha_token'  => ['nullable', new RecaptchaToken('login')],
+            'recaptcha_token'  => [new RecaptchaToken('login')],
         ];
     }
 
@@ -56,12 +62,13 @@ class LoginRequest extends FormRequest
 
         $user = User::where('email', $this->input('email'))->first();
 
-        // Same message for unknown email and wrong password, so the login form
-        // cannot be used to find out which addresses have an account.
-        if (! $user || ! Hash::check($this->input('password'), $user->password)) {
+        // Same message (and a hash check either way) so the form doesn't reveal which emails have accounts.
+        $passwordMatches = Hash::check($this->input('password'), $user?->password ?? self::DUMMY_HASH);
+
+        if (! $user || ! $passwordMatches) {
             RateLimiter::hit($this->throttleKey());
             throw ValidationException::withMessages([
-                'email' => __('auth.failed'),
+                'email' => 'Pogrešna email adresa ili lozinka.',
             ]);
         }
 

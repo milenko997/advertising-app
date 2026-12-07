@@ -136,8 +136,8 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Throws on mail transport failure; PasswordResetLinkController turns that
-     * into a user-facing error instead of a 500.
+     * Queued (sent immediately while QUEUE_CONNECTION=sync). A transport error
+     * thrown here is turned into a form error by PasswordResetLinkController.
      */
     public function sendPasswordResetNotification($token): void
     {
@@ -146,6 +146,6 @@ class User extends Authenticatable implements MustVerifyEmail
             'email' => $this->getEmailForPasswordReset(),
         ], false));
 
-        Mail::to($this->email)->send(new ResetPasswordMail($this->name, $url));
+        Mail::to($this->email)->queue(new ResetPasswordMail($this->name, $url));
     }
 }

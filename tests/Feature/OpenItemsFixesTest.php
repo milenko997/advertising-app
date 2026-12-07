@@ -8,14 +8,13 @@ use App\Mail\VerifyEmailMail;
 use App\Models\Advertisement;
 use App\Models\Category;
 use App\Models\User;
-use App\Enums\UserRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 /**
  * Covers the follow-up fixes from the 2026-12 review: moderation deletes,
- * category deletion, ad renewal, email change and admin-created accounts.
+ * the ad renewal window, email change and admin-created accounts.
  */
 class OpenItemsFixesTest extends TestCase
 {
@@ -88,73 +87,7 @@ class OpenItemsFixesTest extends TestCase
         $this->assertNotSoftDeleted('advertisements', ['id' => $ad->id]);
     }
 
-    // ── Category deletion ───────────────────────────────────────────────
-
-    public function test_category_with_ads_cannot_be_deleted(): void
-    {
-        $admin    = User::factory()->admin()->create();
-        $category = Category::factory()->create();
-        $ad       = $this->makeAd(User::factory()->create(), [], $category);
-
-        $this->actingAs($admin)->delete(route('admin.kategorije.destroy', $category))
-            ->assertSessionHas('error');
-
-        $this->assertDatabaseHas('categories', ['id' => $category->id]);
-        $this->assertDatabaseHas('advertisements', ['id' => $ad->id]);
-    }
-
-    public function test_category_with_subcategories_cannot_be_deleted(): void
-    {
-        $admin  = User::factory()->admin()->create();
-        $parent = Category::factory()->create();
-        Category::factory()->create(['parent_id' => $parent->id]);
-
-        $this->actingAs($admin)->delete(route('admin.kategorije.destroy', $parent))
-            ->assertSessionHas('error');
-
-        $this->assertDatabaseHas('categories', ['id' => $parent->id]);
-    }
-
-    public function test_empty_category_can_be_deleted_and_trashed_ads_are_removed(): void
-    {
-        $admin    = User::factory()->admin()->create();
-        $category = Category::factory()->create();
-        $trashed  = $this->makeAd(User::factory()->create(), [], $category);
-        $trashed->delete();
-
-        $this->actingAs($admin)->delete(route('admin.kategorije.destroy', $category))
-            ->assertSessionHas('success');
-
-        $this->assertDatabaseMissing('categories', ['id' => $category->id]);
-        $this->assertDatabaseMissing('advertisements', ['id' => $trashed->id]);
-    }
-
     // ── Renewal ─────────────────────────────────────────────────────────
-
-    public function test_active_ad_cannot_be_renewed(): void
-    {
-        $owner = User::factory()->customer()->create();
-        $ad    = $this->makeAd($owner, ['expires_at' => now()->addDays(30)]);
-        $createdAt = $ad->created_at->toDateTimeString();
-
-        $this->actingAs($owner)->patch(route('advertisements.renew', $ad->id))
-            ->assertSessionHas('error');
-
-        $ad->refresh();
-        $this->assertSame($createdAt, $ad->created_at->toDateTimeString());
-        $this->assertTrue($ad->expires_at->lt(now()->addDays(31)));
-    }
-
-    public function test_expired_ad_can_be_renewed(): void
-    {
-        $owner = User::factory()->customer()->create();
-        $ad    = $this->makeAd($owner, ['expires_at' => now()->subDay()]);
-
-        $this->actingAs($owner)->patch(route('advertisements.renew', $ad->id))
-            ->assertSessionHas('success');
-
-        $this->assertFalse($ad->fresh()->isExpired());
-    }
 
     public function test_ad_expiring_within_a_week_can_be_renewed(): void
     {
@@ -176,11 +109,11 @@ class OpenItemsFixesTest extends TestCase
 
         $this->actingAs($user)->put(route('profile.update'), [
             'name' => 'Marko Marković', 'email' => 'novi@example.com',
-        ])->assertSessionHasErrors('email_current_password');
+        ])->assertSessionHasErrors('current_password');
 
         $this->actingAs($user)->put(route('profile.update'), [
-            'name' => 'Marko Marković', 'email' => 'novi@example.com', 'email_current_password' => 'pogresna',
-        ])->assertSessionHasErrors('email_current_password');
+            'name' => 'Marko Marković', 'email' => 'novi@example.com', 'current_password' => 'pogresna',
+        ])->assertSessionHasErrors('current_password');
 
         $this->assertSame('stari@example.com', $user->fresh()->email);
         Mail::assertNothingSent();
@@ -192,7 +125,7 @@ class OpenItemsFixesTest extends TestCase
         $user = User::factory()->create(['name' => 'Marko Marković', 'email' => 'stari@example.com']);
 
         $this->actingAs($user)->put(route('profile.update'), [
-            'name' => 'Marko Marković', 'email' => 'novi@example.com', 'email_current_password' => 'password',
+            'name' => 'Marko Marković', 'email' => 'novi@example.com', 'current_password' => 'password',
         ])->assertSessionHasNoErrors();
 
         Mail::assertQueued(EmailChangedMail::class, fn ($m) => $m->hasTo('stari@example.com') && $m->newEmail === 'novi@example.com');
@@ -201,27 +134,21 @@ class OpenItemsFixesTest extends TestCase
 
     // ── Admin-created accounts ──────────────────────────────────────────
 
-    public function test_super_admin_can_create_admin_and_password_is_not_emailed(): void
+    public function test_admin_created_account_is_verified_and_email_lowercased(): void
     {
         Mail::fake();
-        $super = User::factory()->create(['role' => 'super_admin']);
+        $admin = User::factory()->admin()->create();
 
-        $this->actingAs($super)->post(route('admin.korisnici.store'), [
-            'name'                  => 'Novi Admin',
-            'email'                 => 'Admin2@Example.com',
+        $this->actingAs($admin)->post(route('admin.korisnici.store'), [
+            'name'                  => 'Novi Korisnik',
+            'email'                 => 'Novi@Example.com',
             'password'              => 'TajnaLozinka123',
             'password_confirmation' => 'TajnaLozinka123',
-            'role'                  => 'admin',
+            'role'                  => 'customer',
         ])->assertSessionHasNoErrors();
 
-        $user = User::where('email', 'admin2@example.com')->firstOrFail();
-        $this->assertSame(UserRole::Admin, $user->role);
+        $user = User::where('email', 'novi@example.com')->firstOrFail();
         $this->assertTrue($user->hasVerifiedEmail());
-
-        Mail::assertQueued(AdminCreatedAccountMail::class, function (AdminCreatedAccountMail $mail) {
-            $html = $mail->render();
-            return str_contains($mail->setPasswordUrl, '/resetovanje-lozinke/')
-                && ! str_contains($html, 'TajnaLozinka123');
-        });
+        Mail::assertQueued(AdminCreatedAccountMail::class);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\AdminAction;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use Illuminate\Http\Request;
@@ -72,7 +73,9 @@ class CategoryController extends Controller
             'parent_id' => ['nullable', Rule::exists('categories', 'id')->whereNull('parent_id')],
         ]);
 
-        Category::create($validatedData);
+        $category = Category::create($validatedData);
+
+        AdminAction::record('category_created', "Kategorija „{$category->name}“");
 
         Cache::forget('nav_categories');
 
@@ -125,7 +128,10 @@ class CategoryController extends Controller
             'parent_id' => ['nullable', Rule::exists('categories', 'id')->whereNull('parent_id')->where('id', '!=', $category->id)],
         ]);
 
+        $oldName = $category->name;
         $category->update($validatedData);
+
+        AdminAction::record('category_updated', "Kategorija „{$oldName}“" . ($oldName !== $category->name ? " → „{$category->name}“" : ''));
 
         Cache::forget('nav_categories');
 
@@ -140,25 +146,18 @@ class CategoryController extends Controller
      */
     public function destroy(Category $category)
     {
-        // Ads must never disappear as a side effect of removing a category.
-        $childCount = $category->children()->count();
-        $adCount    = $category->advertisements()->count();
-
-        if ($childCount > 0 || $adCount > 0) {
-            $reasons = array_filter([
-                $childCount ? "{$childCount} podkategorija" : null,
-                $adCount ? "{$adCount} oglasa" : null,
-            ]);
-
-            return back()->with('error', 'Kategorija se ne može obrisati jer sadrži ' . implode(' i ', $reasons)
-                . '. Premestite ih u drugu kategoriju pa pokušajte ponovo.');
+        // The DB cascades would permanently wipe every ad in the category (and its subcategories), bypassing soft deletes.
+        if ($category->children()->exists()) {
+            return back()->with('error', 'Kategorija ima podkategorije. Prvo obrišite ili premestite podkategorije.');
         }
 
-        // Only already-deleted ads remain: remove them through Eloquent so their
-        // images and favorites are cleaned up as well.
-        $category->advertisements()->onlyTrashed()->get()->each->forceDelete();
+        if ($category->advertisements()->withTrashed()->exists()) {
+            return back()->with('error', 'Kategorija sadrži oglase. Prvo premestite ili obrišite oglase iz ove kategorije.');
+        }
 
         $category->delete();
+
+        AdminAction::record('category_deleted', "Kategorija „{$category->name}“");
 
         Cache::forget('nav_categories');
 

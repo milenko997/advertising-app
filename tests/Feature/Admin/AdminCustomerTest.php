@@ -2,9 +2,15 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Enums\UserRole;
+use App\Jobs\DeleteUserDataJob;
+use App\Mail\AdminCreatedAccountMail;
 use App\Models\User;
 use App\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class AdminCustomerTest extends TestCase
@@ -113,7 +119,62 @@ class AdminCustomerTest extends TestCase
             ->delete(route('admin.korisnici.destroy', $customer))
             ->assertRedirect(route('admin.korisnici.index'));
 
-        // DeleteUserDataJob permanently removes the user and their data.
         $this->assertDatabaseMissing('users', ['id' => $customer->id]);
+    }
+
+    public function test_super_admin_can_create_admin_account(): void
+    {
+        $superAdmin = User::factory()->admin()->create();
+        $superAdmin->forceFill(['role' => UserRole::SuperAdmin])->save();
+
+        $this->actingAs($superAdmin)
+            ->post(route('admin.korisnici.store'), [
+                'name'                  => 'Novi Admin',
+                'email'                 => 'novi.admin@example.com',
+                'password'              => 'Password1234',
+                'password_confirmation' => 'Password1234',
+                'role'                  => 'admin',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(UserRole::Admin, User::where('email', 'novi.admin@example.com')->first()->role);
+    }
+
+    public function test_created_account_email_contains_set_password_link_not_password(): void
+    {
+        Mail::fake();
+
+        $this->actingAs($this->admin())
+            ->post(route('admin.korisnici.store'), [
+                'name'                  => 'Novi Korisnik',
+                'email'                 => 'novi@example.com',
+                'password'              => 'TajnaLozinka123',
+                'password_confirmation' => 'TajnaLozinka123',
+                'role'                  => 'customer',
+            ])
+            ->assertSessionHasNoErrors();
+
+        Mail::assertQueued(AdminCreatedAccountMail::class, function (AdminCreatedAccountMail $mail) {
+            $this->assertStringNotContainsString('TajnaLozinka123', $mail->render());
+            $this->assertStringContainsString('/resetovanje-lozinke/', $mail->setPasswordUrl);
+
+            $token = basename(parse_url($mail->setPasswordUrl, PHP_URL_PATH));
+            $this->assertTrue(Password::tokenExists(User::where('email', 'novi@example.com')->first(), $token));
+
+            return true;
+        });
+    }
+
+    public function test_deleted_customer_is_disabled_before_the_purge_job_runs(): void
+    {
+        Queue::fake();
+        $customer = $this->customer();
+
+        $this->actingAs($this->admin())
+            ->delete(route('admin.korisnici.destroy', $customer))
+            ->assertRedirect(route('admin.korisnici.index'));
+
+        $this->assertSoftDeleted($customer);
+        Queue::assertPushed(DeleteUserDataJob::class);
     }
 }

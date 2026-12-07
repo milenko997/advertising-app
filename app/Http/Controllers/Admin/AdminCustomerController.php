@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\AdminAction;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateCustomerRequest;
@@ -15,6 +16,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Password as PasswordBroker;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -83,31 +85,27 @@ class AdminCustomerController extends Controller
 
         abort_if($validated['role'] === 'admin' && !auth()->user()->isSuperAdmin(), 403);
 
-        // role and email_verified_at are not mass-assignable, so set them explicitly
-        // (User::create silently dropped 'role', turning new admins into customers).
-        // Accounts created by an admin count as verified.
-        $user = new User([
-            'name'     => $validated['name'],
-            'email'    => Str::lower($validated['email']),
-            'password' => Hash::make($validated['password']),
-            'phone'    => $validated['phone'] ?? null,
-        ]);
-        $user->forceFill([
+        // Accounts created by an admin count as verified (no verification email).
+        $user = User::forceCreate([
+            'name'              => $validated['name'],
+            'email'             => Str::lower($validated['email']),
+            'password'          => Hash::make($validated['password']),
             'role'              => UserRole::from($validated['role']),
+            'phone'             => $validated['phone'] ?? null,
             'email_verified_at' => now(),
-        ])->save();
+        ]);
 
-        // Never email the password itself: send a link to set one instead.
+        AdminAction::record('user_created', "Korisnik {$user->name} ({$user->email}), uloga {$user->role->value}");
+
         try {
-            $setPasswordUrl = url(route('password.reset', [
-                'token' => \Illuminate\Support\Facades\Password::broker()->createToken($user),
-                'email' => $user->email,
-            ], false));
-
+            // Never put the password in the email (or the queued job); send a set-password link instead.
             Mail::to($user->email)->queue(new AdminCreatedAccountMail(
                 $user->name,
                 $user->email,
-                $setPasswordUrl,
+                url(route('password.reset', [
+                    'token' => PasswordBroker::createToken($user),
+                    'email' => $user->email,
+                ], false)),
             ));
         } catch (\Throwable $e) { report($e); }
 
@@ -157,6 +155,8 @@ class AdminCustomerController extends Controller
         }
         $customer->save();
 
+        AdminAction::record('user_updated', "Korisnik {$customer->name} ({$customer->email})");
+
         $customer->notify(new ProfileUpdatedByAdminNotification());
 
         try {
@@ -171,27 +171,13 @@ class AdminCustomerController extends Controller
         abort_if($customer->isSuperAdmin(), 403);
         abort_if($customer->role === UserRole::Admin && !auth()->user()->isSuperAdmin(), 403);
 
+        // Disable the account right away; the job purges the data whenever the queue gets to it.
+        $customer->delete();
+
+        AdminAction::record('user_deleted', "Korisnik {$customer->name} ({$customer->email})");
+
         DeleteUserDataJob::dispatch($customer->id, $customer->name, $customer->email, $customer->avatar);
 
         return redirect()->route('admin.korisnici.index')->with('success', 'Korisnik je uspešno obrisan.');
-    }
-
-    public function restore($id): RedirectResponse
-    {
-        $user = User::withTrashed()->with(['advertisements' => fn ($q) => $q->withTrashed()])->findOrFail($id);
-
-        if ($user->trashed()) {
-            $user->restore();
-
-            foreach ($user->advertisements as $post) {
-                if ($post->trashed()) {
-                    $post->restore();
-                }
-            }
-
-            return redirect()->back()->with('success', 'Korisnik i njegovi oglasi su uspešno vraćeni.');
-        }
-
-        return redirect()->back()->with('info', 'Korisnik nije obrisan.');
     }
 }

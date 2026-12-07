@@ -3,15 +3,13 @@
 
 Zdravo **{{ $displayName }}**,
 
-Administrator platforme Transporteri kreirao je nalog za Vas sa email adresom **{{ $email }}**. Da biste počeli da ga koristite, postavite svoju lozinku klikom na dugme ispod.
+Administrator platforme Transporteri kreirao je nalog za Vas sa email adresom **{{ $email }}**. Kliknite na dugme ispod da postavite svoju lozinku:
 
 @component('mail::button', ['url' => $setPasswordUrl])
 Postavite lozinku
 @endcomponent
 
-@component('mail::panel')
-Link važi **{{ config('auth.passwords.users.expire', 60) }} minuta**. Ako istekne, na stranici za prijavu izaberite **„Zaboravili ste lozinku?"** i unesite svoju email adresu.
-@endcomponent
+Link važi {{ config('auth.passwords.users.expire') }} minuta. Ako je istekao, lozinku možete postaviti preko opcije „Zaboravili ste lozinku?“ na stranici za prijavu.
 
 Ukoliko imate pitanja, dostupni smo na:
 **info@transporteri.rs** · **+381 69 583 3352**
@@ -19,8 +17,4 @@ Ukoliko imate pitanja, dostupni smo na:
 Srdačan pozdrav,
 
 **Tim Transporteri**
-
-@component('mail::subcopy')
-Ukoliko ne možete kliknuti na dugme "Postavite lozinku", kopirajte i nalepite sledeći URL u Vaš pretraživač: [{{ $setPasswordUrl }}]({{ $setPasswordUrl }})
-@endcomponent
 @endcomponent

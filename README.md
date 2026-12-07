@@ -1,31 +1,33 @@
-# Advertising App
+# Transporteri
 
-A marketplace for posting and browsing advertisements, built with Laravel, React, and Inertia.js.
+Transporteri ([transporteri.rs](https://transporteri.rs)) is a Serbian marketplace for transport and logistics ads: trucks, vans, trailers and transport services. Carriers and companies post ads, visitors browse them by category and city and contact the advertiser directly, and admins moderate everything from an admin panel.
 
-## Tech Stack
+Built with Laravel, React and Inertia.js.
 
 | Layer | Technology |
 |-------|-----------|
-| Backend | Laravel 8.x, PHP 8.0+ |
-| Frontend | React 19, Inertia.js, Tailwind CSS 3 |
-| Database | SQLite (local) / MySQL or PostgreSQL (production) |
+| Backend | Laravel 12, PHP 8.2+ (production runs 8.3) |
+| Frontend | React 19, Inertia.js 2, Tailwind CSS 3 |
 | Assets | Vite |
-| Images | Intervention Image (GD) |
+| Database | SQLite (local), MySQL (production) |
+| Images | Intervention Image (GD), stored as WebP |
 
-## Requirements
-
-- PHP >= 8.0 with extensions: `pdo`, `mbstring`, `gd`, `sqlite3` (local) or `pdo_mysql` (production)
-- Composer
-- Node.js >= 18 and npm
+How each feature works, and how production is deployed and backed up, is described in [`docs/`](docs/README.md).
 
 ---
 
-## Local Development Setup
+## Requirements
 
-### 1. Clone and install dependencies
+- PHP 8.2+ with `pdo`, `mbstring`, `gd` and `pdo_sqlite` (local) or `pdo_mysql` (production)
+- Composer
+- Node.js 18+ and npm
+
+## Local setup
+
+### 1. Install dependencies
 
 ```bash
-git clone <repo-url>
+git clone git@github.com:milenko997/advertising-app.git
 cd advertising-app
 composer install
 npm install
@@ -38,205 +40,75 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Open `.env` and verify:
+In `.env`, set the database to an absolute path and enable debugging:
 
 ```env
-APP_URL=http://localhost
+APP_URL=http://localhost:8000
 APP_DEBUG=true
 
 DB_CONNECTION=sqlite
-DB_DATABASE=/absolute/path/to/database/database.sqlite
+DB_DATABASE=/absolute/path/to/advertising-app/database/database.sqlite
 ```
 
-### 3. Database
+Optional: `RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY` (forms work without reCAPTCHA when both are empty) and `MAIL_*` (use `MAIL_MAILER=log` to write mails to the log instead of sending them).
+
+### 3. Database and sample data
 
 ```bash
 touch database/database.sqlite
 php artisan migrate
+php artisan storage:link
 ```
 
-Optionally seed with sample categories, users, and advertisements:
+To fill the app with sample categories, users and ads, set the seed passwords in `.env` first, then seed:
+
+```env
+SEED_ADMIN_NAME=Admin
+SEED_ADMIN_EMAIL=admin@example.com
+SEED_ADMIN_PASSWORD=password
+SEED_USER_PASSWORD=password
+```
 
 ```bash
 php artisan db:seed
 ```
 
-> Note: Seeded ads will not have images since the storage folder is empty. Upload images manually after seeding.
+Seeded ads have no images; upload some through the app.
 
-### 4. Storage symlink
+### 4. Run
 
-```bash
-php artisan storage:link
-```
-
-### 5. Start the app
-
-Run these two commands in separate terminals:
+In two terminals:
 
 ```bash
-# Terminal 1 — backend
-php artisan serve
-
-# Terminal 2 — frontend assets (hot reload)
-npm run dev
+php artisan serve   # http://localhost:8000
+npm run dev         # Vite with hot reload
 ```
 
-Visit [http://localhost:8000](http://localhost:8000)
+### Admin account
 
-### One-liner (quick start)
-
-```bash
-composer install && npm install && cp .env.example .env && php artisan key:generate && touch database/database.sqlite && php artisan migrate --seed && php artisan storage:link && npm run dev &  php artisan serve
-```
-
----
-
-## Creating an Admin User
-
-Via Tinker:
-
-```bash
-php artisan tinker
-```
+`db:seed` creates the admin from the `SEED_ADMIN_*` values. Without seeding, create one in `php artisan tinker`. The `role` field is not mass assignable, so use `forceCreate`:
 
 ```php
-\App\Models\User::create([
+\App\Models\User::forceCreate([
     'name'     => 'Admin',
     'email'    => 'admin@example.com',
     'password' => bcrypt('your-password'),
-    'role'     => 'admin',
+    'role'     => 'admin',   // or 'super_admin', see docs/users.md
 ]);
 ```
 
-Or promote an existing user:
-
-```php
-\App\Models\User::where('email', 'user@example.com')->update(['role' => 'admin']);
-```
-
----
-
-## Production Deployment
-
-### 1. Upload and install
+## Tests
 
 ```bash
-git clone <repo-url> .
-composer install --no-dev --optimize-autoloader
-npm install
-npm run build
+php artisan test
 ```
 
-### 2. Environment
+The suite uses an in-memory SQLite database and also runs in GitHub Actions before every deploy.
+
+## Useful commands
 
 ```bash
-cp .env.example .env
-php artisan key:generate
-```
-
-Fill in `.env` with production values:
-
-```env
-APP_ENV=production
-APP_DEBUG=false
-APP_URL=https://yourdomain.com
-
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=your_database
-DB_USERNAME=your_user
-DB_PASSWORD=your_password
-
-SESSION_SECURE_COOKIE=true
-
-MAIL_MAILER=smtp
-MAIL_HOST=your_smtp_host
-MAIL_PORT=587
-MAIL_USERNAME=your_email
-MAIL_PASSWORD=your_password
-MAIL_ENCRYPTION=tls
-MAIL_FROM_ADDRESS=no-reply@yourdomain.com
-MAIL_FROM_NAME="${APP_NAME}"
-```
-
-### 3. Database, storage, and cache
-
-```bash
-php artisan migrate --force
-php artisan storage:link
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-```
-
-### 4. Permissions
-
-```bash
-chmod -R 775 storage bootstrap/cache
-chown -R www-data:www-data storage bootstrap/cache
-```
-
-### 5. Web server
-
-Point the document root to the `public/` directory.
-
-**Nginx:**
-
-```nginx
-server {
-    listen 80;
-    server_name yourdomain.com;
-    root /var/www/advertising-app/public;
-
-    index index.php;
-
-    location / {
-        try_files $uri $uri/ /index.php?$query_string;
-    }
-
-    location ~ \.php$ {
-        fastcgi_pass unix:/var/run/php/php8.0-fpm.sock;
-        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
-        include fastcgi_params;
-    }
-
-    location ~ /\.(?!well-known).* {
-        deny all;
-    }
-}
-```
-
-**Apache** (`.htaccess` is already included in `public/`):
-
-```apache
-<VirtualHost *:80>
-    ServerName yourdomain.com
-    DocumentRoot /var/www/advertising-app/public
-    <Directory /var/www/advertising-app/public>
-        AllowOverride All
-        Require all granted
-    </Directory>
-</VirtualHost>
-```
-
----
-
-## Image Storage
-
-Uploaded images are stored in `storage/app/public/ads/` and served via the `public/storage` symlink. The `storage/` directory is excluded from git — **back it up separately** on the production server and make sure your deploy process does not delete it.
-
----
-
-## Useful Commands
-
-```bash
-# Clear all caches
-php artisan optimize:clear
-
-# Fresh migration with seed (local only)
-php artisan migrate:fresh --seed
-
-# View application logs
-tail -f storage/logs/laravel.log
+php artisan optimize:clear          # clear all caches
+php artisan migrate:fresh --seed    # rebuild the local database (local only)
+tail -f storage/logs/laravel.log    # application log
 ```

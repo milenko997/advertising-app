@@ -5,7 +5,28 @@ import axios from 'axios';
 
 const AVAILABILITY_LABEL = { available: 'Dostupno', on_request: 'Na upit' };
 
-export default function UserIndex({ ads: initialAds }) {
+const EyeIcon = ({ className = 'w-3 h-3' }) => (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+    </svg>
+);
+
+const PhoneIcon = ({ className = 'w-3 h-3' }) => (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+    </svg>
+);
+
+const BookmarkIcon = ({ className = 'w-3 h-3' }) => (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+    </svg>
+);
+
+const formatNumber = (n) => (n ?? 0).toLocaleString('sr-RS');
+
+export default function UserIndex({ ads: initialAds, stats }) {
     const [adList, setAdList] = useState(initialAds.data);
     const [currentPage, setCurrentPage] = useState(initialAds.current_page);
     const [hasMore, setHasMore] = useState(initialAds.current_page < initialAds.last_page);
@@ -65,6 +86,24 @@ export default function UserIndex({ ads: initialAds }) {
                             Postavi oglas
                         </Link>
                     </div>
+
+                    {stats && initialAds.total > 0 && (
+                        <div id="section-my-ads-stats" className="grid grid-cols-3 gap-3 mb-6">
+                            {[
+                                { label: 'Pregleda', value: stats.views, Icon: EyeIcon },
+                                { label: 'Klikova na telefon', value: stats.phone_clicks, Icon: PhoneIcon },
+                                { label: 'Sačuvalo oglas', value: stats.saves, Icon: BookmarkIcon },
+                            ].map(({ label, value, Icon }) => (
+                                <div key={label} className="bg-white dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 rounded-xl px-4 py-3">
+                                    <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-neutral-400">
+                                        <Icon className="w-3.5 h-3.5 shrink-0" />
+                                        <span className="truncate">{label}</span>
+                                    </div>
+                                    <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-neutral-100 mt-1 tabular-nums">{formatNumber(value)}</p>
+                                </div>
+                            ))}
+                        </div>
+                    )}
 
                     {adList.length === 0 ? (
                         <div className="text-center py-20 bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700">
@@ -132,12 +171,17 @@ export default function UserIndex({ ads: initialAds }) {
                                                     ) : ad.expires_at && (
                                                         <span className="text-xs text-gray-400 dark:text-neutral-500">Ističe {ad.expires_at}</span>
                                                     )}
-                                                    <span className="inline-flex items-center gap-1 text-xs text-gray-400 dark:text-neutral-500">
-                                                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                                        </svg>
-                                                        {ad.views ?? 0}
+                                                    <span className="inline-flex items-center gap-1 text-xs text-gray-400 dark:text-neutral-500" title="Pregleda">
+                                                        <EyeIcon />
+                                                        {formatNumber(ad.views)}
+                                                    </span>
+                                                    <span className="inline-flex items-center gap-1 text-xs text-gray-400 dark:text-neutral-500" title="Klikova na telefon">
+                                                        <PhoneIcon />
+                                                        {formatNumber(ad.phone_clicks)}
+                                                    </span>
+                                                    <span className="inline-flex items-center gap-1 text-xs text-gray-400 dark:text-neutral-500" title="Sačuvalo oglas">
+                                                        <BookmarkIcon />
+                                                        {formatNumber(ad.saves)}
                                                     </span>
                                                 </div>
                                             </div>

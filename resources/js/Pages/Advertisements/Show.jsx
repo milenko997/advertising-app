@@ -335,6 +335,12 @@ export default function Show({ ad, isSaved, reviews: initialReviews, hasMoreRevi
                                     {ad.phone && (
                                         <a
                                             href={`tel:${ad.phone}`}
+                                            onClick={() => {
+                                                // For the advertiser's statistics; never block the call.
+                                                if (!isOwner) {
+                                                    axios.post(`/oglas/${ad.slug}/poziv`).catch(() => {});
+                                                }
+                                            }}
                                             className="flex items-center justify-center gap-2 w-full py-3 bg-orange-600 hover:bg-orange-700 text-white font-semibold rounded-lg transition-colors text-sm"
                                         >
                                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -404,13 +410,13 @@ export default function Show({ ad, isSaved, reviews: initialReviews, hasMoreRevi
                                                         ? ad.user.company_name
                                                         : ad.user.name}
                                                 </p>
+                                                {ad.user.company_verified && <VerifiedBadge size="sm" className="mt-0.5" />}
                                                 {avgRating !== null && (
                                                     <div className="flex items-center gap-1 mt-0.5">
                                                         <StarRating value={Math.round(avgRating)} readOnly />
                                                         <span className="text-xs text-gray-400 dark:text-neutral-500">({reviewsTotal})</span>
                                                     </div>
                                                 )}
-                                                {ad.user.company_verified && <VerifiedBadge size="sm" className="mt-0.5" />}
                                                 {avgRating === null && (
                                                     <p className="text-xs text-gray-400 dark:text-neutral-500">Pogledaj profil</p>
                                                 )}

@@ -43,6 +43,7 @@ class AppServiceProvider extends ServiceProvider
         ));
         RateLimiter::for('password-reset', fn (Request $r) => Limit::perMinute(5)->by($r->ip()));
         RateLimiter::for('report',         fn (Request $r) => Limit::perHour(5)->by($r->user()?->id ?? $r->ip()));
+        RateLimiter::for('phone-click',    fn (Request $r) => Limit::perMinute(20)->by($r->ip()));
         RateLimiter::for('review',         fn (Request $r) => Limit::perMinute(10)->by($r->user()?->id ?? $r->ip()));
     }
 }

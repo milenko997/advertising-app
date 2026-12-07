@@ -104,6 +104,7 @@ Route::post('/oglasi/{advertisement}/prijavi', [ReportController::class, 'store'
 Route::post('/feedback', [FeedbackController::class, 'store'])->name('feedback.store')->middleware('throttle:feedback');
 
 Route::get('/oglas/{slug}', [AdvertisementController::class, 'show'])->name('advertisements.show');
+Route::post('/oglas/{slug}/poziv', [AdvertisementController::class, 'trackPhoneClick'])->name('advertisements.phone-click')->middleware('throttle:phone-click');
 Route::get('/korisnik/{user}', [UserController::class, 'show'])->name('user.show');
 
 // Reviews — login-gate sets intended URL so user returns here after login

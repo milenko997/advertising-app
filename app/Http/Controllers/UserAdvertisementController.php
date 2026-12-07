@@ -9,6 +9,7 @@ use App\Http\Resources\AdvertisementResource;
 use App\Models\Advertisement;
 use App\Models\AdvertisementImage;
 use App\Models\Category;
+use App\Models\Favorite;
 use App\Services\ImageService;
 use App\Services\SlugService;
 use Illuminate\Http\Request;
@@ -29,12 +30,18 @@ class UserAdvertisementController extends Controller
     public function userIndex(Request $request)
     {
         $paginator = Advertisement::with('category')
+            ->withCount('favorites')
             ->where('user_id', Auth::id())
             ->orderByRaw("CASE WHEN expires_at IS NULL OR expires_at > ? THEN 0 ELSE 1 END", [now()])
             ->latest()
             ->paginate(21);
 
-        $ads = $paginator->getCollection()->map(fn ($ad) => $this->formatAd($ad))->values();
+        // Statistics are only shown to the owner, so they are added here
+        // rather than in AdvertisementResource, which public pages use too.
+        $ads = $paginator->getCollection()->map(fn ($ad) => $this->formatAd($ad) + [
+            'phone_clicks' => (int) $ad->phone_clicks,
+            'saves'        => (int) $ad->favorites_count,
+        ])->values();
 
         if ($request->ajax() && !$request->hasHeader('X-Inertia')) {
             return response()->json([
@@ -43,8 +50,17 @@ class UserAdvertisementController extends Controller
             ]);
         }
 
+        $totals = Advertisement::where('user_id', Auth::id())
+            ->selectRaw('COALESCE(SUM(views), 0) AS views, COALESCE(SUM(phone_clicks), 0) AS phone_clicks')
+            ->first();
+
         return Inertia::render('Advertisements/UserIndex', [
-            'ads' => $this->paginationData($paginator, $ads->values()->all()),
+            'ads'   => $this->paginationData($paginator, $ads->values()->all()),
+            'stats' => [
+                'views'        => (int) $totals->views,
+                'phone_clicks' => (int) $totals->phone_clicks,
+                'saves'        => Favorite::whereHas('advertisement', fn ($q) => $q->where('user_id', Auth::id()))->count(),
+            ],
         ]);
     }
 

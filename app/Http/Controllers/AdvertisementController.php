@@ -10,6 +10,7 @@ use App\Models\Favorite;
 use App\Models\Review;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 
@@ -75,6 +76,44 @@ class AdvertisementController extends Controller
         ]);
     }
 
+    /**
+     * Counts a tap on the phone number, for the advertiser's statistics.
+     * The owner is not counted, nor are expired ads, and each visitor counts
+     * at most once per ad per day. The visitor is recognised by account or by
+     * IP and browser rather than by session, so a client that drops cookies
+     * cannot inflate the count.
+     */
+    public function trackPhoneClick(Request $request, string $slug)
+    {
+        $ad = Advertisement::where('slug', $slug)->firstOrFail();
+
+        if ($ad->isExpired() || Auth::id() === $ad->user_id) {
+            return response()->noContent();
+        }
+
+        $visitor = Auth::check()
+            ? 'u' . Auth::id()
+            : 'g' . sha1($request->ip() . '|' . $request->userAgent());
+        $key = "phone_click:{$ad->id}:{$visitor}:" . now()->toDateString();
+
+        if (Cache::add($key, true, now()->endOfDay())) {
+            $this->incrementCounter($ad, 'phone_clicks');
+        }
+
+        return response()->noContent();
+    }
+
+    /**
+     * increment() would also move updated_at, which the ad page and the
+     * sitemap show as the last change; a visitor must not be able to do that.
+     */
+    private function incrementCounter(Advertisement $ad, string $column): void
+    {
+        $ad->timestamps = false;
+        $ad->increment($column);
+        $ad->timestamps = true;
+    }
+
     public function show(Request $request, $slug)
     {
         $ad = Advertisement::with('user.companyProfile', 'category', 'images')->where('slug', $slug)->firstOrFail();
@@ -105,7 +144,7 @@ class AdvertisementController extends Controller
         $sessionKey = 'viewed_ad_' . $ad->id . '_' . now()->toDateString();
         if (!Auth::check() || Auth::id() !== $ad->user_id) {
             if (!session()->has($sessionKey)) {
-                $ad->increment('views');
+                $this->incrementCounter($ad, 'views');
                 session()->put($sessionKey, true);
             }
         }
